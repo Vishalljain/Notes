@@ -1,0 +1,94 @@
+
+
+Class MysqlConfig{
+@EnableJpaRepositories{
+basepackage = com.mysql.empRepository,
+entityManagaerFactoryref = entityRef,
+transactionManagerRef= trRef;
+
+}
+
+@Primary
+@Bean
+DataSource datasource(Environment env){
+
+DataSource datasource = new DataSource();
+datasource.setUrl(env.spring.mysql.datasource.url);
+
+
+}
+
+@Bean
+LocalEntityManagerFactoryRef loc(DataSource datasource){
+LocalEntityManagerFactoryRef emf = new
+emf.setDatasource(datasource);
+em
+Map<String,object> map = new
+map.put("hibernate.hbm2ddl.auto"
+
+emf,seTd
+}
+
+
+
+
+
+
+1,2,3
+//0
+
+@Get
+
+
+@RestController
+@RequestMapping("v1/api")
+class MyEmployee{
+@Autowired
+EmployeeService es;
+
+@GetMapping()
+public List<Users> getUsers(){
+List<Users> users = es.findAll();
+return users;
+}
+
+
+@GetMapping({/id})
+public Optional<User> getUsersById(@PathVariable User id){
+Optional<Users> users = es.findById(id);
+return users.get();
+}
+
+
+PostMapping()
+public User createUser(@Valid @RequestBody User user){
+User user = es.saveUser(user);
+returrn user;
+}
+
+@NotBlank(msg=
+@Size
+
+employmenteType = contractor/internal
+@Intef
+
+
+
+interface Vehicle{
+void drive();
+}
+
+Class car implements Vehicle{
+void drive(){
+}
+
+
+
+class Vehicle giveVehivleType{
+void vehicleType(String type){
+if(type.equalls("car"){
+new C
+}
+
+
+

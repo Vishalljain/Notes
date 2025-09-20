@@ -1,0 +1,310 @@
+1. CURDATE()
+Returns the current date in YYYY-MM-DD format.
+SELECT CURDATE();
+
+2. CURRENT_DATE()
+Synonym for CURDATE().
+SELECT CURRENT_DATE();
+
+3. NOW()
+Returns the current date and time in YYYY-MM-DD HH:MM:SS format.
+SELECT NOW();
+
+4. CURTIME()
+Returns the current time in HH:MM:SS format.
+SELECT CURTIME();
+
+5. DATE()
+Extracts the date part of a DATETIME or TIMESTAMP expression.
+SELECT DATE('2024-10-30 14:30:59');
+Output: 2024-10-30
+
+6. YEAR(), MONTH(), DAY()
+Extracts the year, month, or day from a date.
+SELECT YEAR('2024-10-30'), MONTH('2024-10-30'), DAY('2024-10-30');
+-- Output: 2024, 10, 30
+
+
+7. DATE_ADD() and DATE_SUB()
+Adds or subtracts an interval from a date.
+SELECT DATE_ADD('2024-10-30', INTERVAL 7 DAY);
+-- Output: 2024-11-06
+SELECT DATE_SUB('2024-10-30', INTERVAL 1 MONTH);
+-- Output: 2024-09-30
+
+8. DATEDIFF()
+Returns the difference in days between two dates.
+SELECT DATEDIFF('2024-10-30', '2024-10-20');
+-- Output: 10
+
+9. STR_TO_DATE()
+Converts a string into a date, using a specified format.
+SELECT STR_TO_DATE('30-10-2024', '%d-%m-%Y');
+-- Output: 2024-10-30
+
+10. DATE_FORMAT()
+Formats a date as specified.
+
+SELECT DATE_FORMAT('2024-10-30', '%W, %M %d, %Y');
+-- Output: Wednesday, October 30, 2024
+
+11. TIMESTAMPDIFF()
+Calculates the difference between two dates or times in specified units (like YEAR, MONTH, DAY, HOUR, MINUTE, SECOND).
+SELECT TIMESTAMPDIFF(DAY, '2024-10-20', '2024-10-30');
+-- Output: 10
+
+Example Usage
+To get all employees' birthdates from an employees table who were born after 1990:
+SELECT name, birthdate
+FROM employees
+WHERE YEAR(birthdate) > 1990;
+These functions are useful for managing, formatting, and calculating date and time values in My.
+
+========================
+Problem Description
+You have two tables:
+
+Employee Table: Contains employees and their department IDs.
+Columns: id, name, department_id.
+Department Table: Contains department information.
+Columns: id, dept_name.
+Goal: Count how many employees are in each department and show the department name along with the count. Include departments with zero employees.
+
+SELECT 
+    d.dept_name,
+    COUNT(e.id)
+FROM 
+    Department d
+LEFT JOIN 
+    Employee e
+ON 
+    d.id = e.department_id
+GROUP BY 
+    d.id, d.dept_name;
+
+
+we will break: 
+Employee Table
+id	name	department_id
+1	Alice	1
+2	Bob		1
+3	Charlie	2
+4	David	NULL
+
+Department Table
+id	dept_name
+1	HR
+2	IT
+3	Finance
+
+Step 1: LEFT JOIN
+The first step is to combine data from both tables. We use LEFT JOIN to include all departments, even if they have no employees.
+
+SELECT 
+    d.dept_name AS Department,
+    e.id AS EmployeeID,
+    e.name AS EmployeeName
+FROM 
+    Department d
+LEFT JOIN 
+    Employee e
+ON 
+    d.id = e.department_id;
+	
+Result of LEFT JOIN:	
+Department	EmployeeID	EmployeeName
+HR				1		Alice
+HR				2		Bob
+IT				3		Charlie
+Finance			NULL	NULL
+
+Step 2: GROUP BY (Without COUNT Yet)
+After performing the LEFT JOIN (Step 1), we organize the data into groups based on the department.
+
+SQL Query for Grouping (Step 2):
+SELECT 
+    d.dept_name AS Department
+FROM 
+    Department d
+LEFT JOIN 
+    Employee e
+ON 
+    d.id = e.department_id
+GROUP BY 
+    d.dept_name;
+Result:
+Department
+HR
+IT
+Finance
+
+What Happens With COUNT?
+When you add aggregation (COUNT), GROUP BY gives the summary information for each group, like:
+
+SQL Query with COUNT:
+
+SELECT 
+    d.dept_name AS Department,
+    COUNT(e.id) AS EmployeeCount
+FROM 
+    Department d
+LEFT JOIN 
+    Employee e
+ON 
+    d.id = e.department_id
+GROUP BY 
+    d.dept_name;
+	
+Result:
+Department	EmployeeCount
+HR			2
+IT			1
+Finance		0
+===========================
+MYSQL DUMPS:
+
+Go to mysql> right click on company db> right clcik on task > Back up full give the disk path
+same for restore click on Databse (parent) > Right click restoredb.
+
+What is mysqldump?
+mysqldump is a utility provided with MySQL that exports a database to a SQL file.
+It generates a file containing all SQL statements needed to recreate the database schema and data.
+This SQL file can then be used to restore the database by running the SQL statements on a MySQL server.
+Basic Syntax of mysqldump
+The general syntax of the mysqldump command is as follows
+mysqldump -u [username] -p[password] [database_name] > [output_file.sql]
+
+so give me mysql dump command to ovewrite as well as having all versions 
+1. Overwriting Previous Backup (Single Backup File)
+This will overwrite the backup file every day (you'll only have the latest backup at any given time):
+
+mysqldump -u your_user -pYourPassword your_database > /path/to/backup/latest_backup.sql
+your_user: Your MySQL username.
+YourPassword: Your MySQL password.
+your_database: The name of the database you want to back up.
+/path/to/backup/latest_backup.sql: The path and name of the backup file. Each time you run this command, it will overwrite latest_backup.sql with the new backup.
+
+2. Retaining All Versions (Backup with Date in Filename)
+mysqldump -u your_user -pYourPassword your_database > /path/to/backup/backup_$(date +\%F).sql
+This command will create a backup file with a name like:
+
+backup_2024-11-20.sql (for November 20, 2024)
+backup_2024-11-21.sql (for November 21, 2024), and so on.
+Let's say you have a database with records from 2021 to 2024:
+
+Backup taken on 2024-11-20 (backup_2024-11-20.sql) will contain data from 2021-11-01 to 2024-11-20.
+Backup taken on 2024-11-21 (backup_2024-11-21.sql) will contain data from 2021-11-01 to 2024-11-21.
+
+============
+now it is 2024 before 2022 i had store records in celsius temp now after 2022 we have records store in farenhit now client wants all records in farenhit how to update like there are around 5 lakh of records in db which need to update running a query is fine or via coding what i need to take care 
+START TRANSACTION;
+
+-- Convert Celsius to Fahrenheit
+UPDATE temperature_table
+SET temperature = (temperature * 9/5) + 32
+WHERE record_date < '2022-01-01';
+
+-- If everything is fine, commit changes
+COMMIT;
+
+-- In case of failure, rollback changes
+ROLLBACK;
+
+================
+COUNT(*) counts every row, including those with NULL values, and returns the total number of rows in the table.
+SELECT COUNT(*) FROM employees;
+
+eid name	department
+1	Alice	HR
+2	Bob		Sales
+3	Charlie	NULL
+4	David	Sales
+5	Eve		NULL
+
+SELECT COUNT(*) FROM employees;//If you want to count all rows in the table, regardless of whether any column is NULL:
+o/p: 5
+
+If you only want to count the rows where a specific column is not NULL, you can use COUNT(column_name) instead of COUNT(*).
+SELECT COUNT(department) FROM employees;
+o/p: 3
+
+SELECT COUNT(*) FROM employees WHERE department = 'Sales';
+o/p: 2
+===============
+Assume your employees table has the following data:
+
+eid	ename	department
+1	Manoj	HR
+2	Anup	HR
+3	Ram		IT
+4	Vishal	IT
+5	LakshmanIT
+6	Alice	HR
+
+SELECT department, GROUP_CONCAT(ename) AS employee_names
+FROM employees
+GROUP BY department;
+department | employee_names
+-----------|----------------
+HR         | Alice,Anup,Manoj
+IT         | Lakshman,Ram,Vishal
+
+SELECT department, COUNT(*) AS employee_count
+FROM employees
+GROUP BY department;
+
+department | employee_count
+-----------|---------------
+HR         | 3
+IT         | 3
+===============
+CTE (Common Table Expression): This query generates a temporary result set where each duplicate record (based on name and salary) is given a unique row number (rn). 
+ROW_NUMBER() is critical for assigning a sequential number to each row within a group of duplicates (i.e., for each combination of name and salary).
+
+WITH CTE AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY name, salary ORDER BY id) AS rn
+    FROM employee
+)
+DELETE FROM employee
+WHERE id IN (
+    SELECT id
+    FROM CTE
+    WHERE rn > 1
+);
+
+
+
+
+WHERE id IN (SELECT id FROM CTE WHERE rn > 1): This condition ensures that only the duplicate rows (where rn > 1) are deleted. For each combination of name and salary, the row with rn = 1 (the first occurrence) is kept, and any subsequent rows with rn > 1 are marked for deletion.
+
+Components:
+ROW_NUMBER():
+
+This is a window function that assigns a unique, sequential integer to each row within a partition of a result set.
+The numbering starts from 1 for each partition and increments by 1 for each subsequent row.
+OVER:
+
+This keyword is used to define the window (or the partition) in which the ROW_NUMBER() function will operate.
+Without OVER, ROW_NUMBER() would assign a single global row number to all rows in the result set.
+PARTITION BY name, salary:
+
+This tells the ROW_NUMBER() function how to group the data before assigning row numbers.
+In this case, it groups the rows by the combination of name and salary.
+So, rows with the same name and salary will be treated as a "group," and row numbers will be assigned within each group.
+For example, if two rows have the same name ("Vishal") and the same salary (1000), they will be grouped together, and row numbers will be assigned to them independently from other groups.
+ORDER BY id:
+
+This specifies the order in which rows within each partition are assigned row numbers.
+In this case, the rows are ordered by id. So, within each group of rows with the same name and salary, the row with the smallest id will be assigned 1, the next smallest id will be assigned 2, and so on.
+The ORDER BY clause determines which row is considered first, second, etc., within each partition.
+===========
+
+
+
+
+
+
+
+
+

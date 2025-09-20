@@ -1,0 +1,660 @@
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context</artifactId>
+    <version>5.3.8</version>
+</dependency>
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-orm</artifactId>
+    <version>5.3.8</version>
+</dependency>
+<dependency>
+    <groupId>org.hibernate</groupId>
+    <artifactId>hibernate-core</artifactId>
+    <version>5.4.32.Final</version>
+</dependency>
+<dependency>
+    <groupId>javax.persistence</groupId>
+    <artifactId>javax.persistence-api</artifactId>
+    <version>2.2</version>
+</dependency>
+<dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <version>1.4.200</version>
+</dependency>
+
+<!-- spring-config.xml -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans 
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context 
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:component-scan base-package="com.example" />
+
+    <!-- DataSource bean configuration -->
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="org.h2.Driver" />
+        <property name="url" value="jdbc:h2:mem:testdb" />
+        <property name="username" value="sa" />
+        <property name="password" value="" />
+    </bean>
+
+    <!-- SessionFactory bean configuration -->
+    <bean id="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">
+        <property name="dataSource" ref="dataSource" />
+        <property name="packagesToScan" value="com.example.model" />
+        <property name="hibernateProperties">
+            <props>
+                <prop key="hibernate.dialect">org.hibernate.dialect.H2Dialect</prop>
+                <prop key="hibernate.hbm2ddl.auto">update</prop>
+                <prop key="hibernate.show_sql">true</prop>
+            </props>
+        </property>
+    </bean>
+
+    <!-- Transaction Manager -->
+    <bean id="transactionManager" class="org.springframework.orm.hibernate5.HibernateTransactionManager">
+        <property name="sessionFactory" ref="sessionFactory" />
+    </bean>
+
+    <tx:annotation-driven />
+</beans>
+
+
+or 
+
+@Configuration
+@ComponentScan(basePackages = "com.example")
+@EnableTransactionManagement
+public class AppConfig {
+
+    @Bean
+    public DataSource dataSource() {
+        DriverManagerDataSource dataSource = new DriverManagerDataSource();
+        dataSource.setDriverClassName("org.h2.Driver");
+        dataSource.setUrl("jdbc:h2:mem:testdb");
+        dataSource.setUsername("sa");
+        dataSource.setPassword("");
+        return dataSource;
+    }
+
+    @Bean
+    public LocalSessionFactoryBean sessionFactory() {
+        LocalSessionFactoryBean sessionFactory = new LocalSessionFactoryBean();
+        sessionFactory.setDataSource(dataSource());
+        sessionFactory.setPackagesToScan("com.example.model");
+        Properties hibernateProperties = new Properties();
+        hibernateProperties.put("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
+        hibernateProperties.put("hibernate.hbm2ddl.auto", "update");
+        hibernateProperties.put("hibernate.show_sql", "true");
+        sessionFactory.setHibernateProperties(hibernateProperties);
+        return sessionFactory;
+    }
+
+    @Bean
+    public HibernateTransactionManager transactionManager() {
+        HibernateTransactionManager transactionManager = new HibernateTransactionManager();
+        transactionManager.setSessionFactory(sessionFactory().getObject());
+        return transactionManager;
+    }
+}
+
+
+package com.example;
+
+import com.example.model.User;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class MainApp {
+    public static void main(String[] args) {
+        ApplicationContext context = new ClassPathXmlApplicationContext("spring-config.xml");
+        SessionFactory sessionFactory = context.getBean(SessionFactory.class);
+        Session session = sessionFactory.openSession();
+        session.beginTransaction();
+
+        // Create a new user and save it
+        User user = new User();
+        user.setName("John Doe");
+        session.save(user);
+
+        session.getTransaction().commit();
+        session.close();
+
+        // Fetch the saved user
+        session = sessionFactory.openSession();
+        user = session.get(User.class, user.getId());
+        System.out.println("Retrieved User: " + user.getName());
+
+        session.close();
+        ((ClassPathXmlApplicationContext) context).close();
+    }
+}
+//For annotation 
+package com.example;
+
+import com.example.config.AppConfig;
+import com.example.model.User;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class MainApp {
+    public static void main(String[] args) {
+        AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+        SessionFactory sessionFactory = context.getBean(SessionFactory.class);
+        Session session = sessionFactory.openSession();
+        session.beginTransaction();
+
+        // Create a new user and save it
+        User user = new User();
+        user.setName("John Doe");
+        session.save(user);
+
+        session.getTransaction().commit();
+        session.close();
+
+        // Fetch the saved user
+        session = sessionFactory.openSession();
+        user = session.get(User.class, user.getId());
+        System.out.println("Retrieved User: " + user.getName());
+
+        session.close();
+        context.close();
+    }
+}
+ orpackage com.example.config;
+
+import javax.sql.DataSource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
+@Configuration
+public class DataSourceConfig {
+
+    @Bean
+    public DataSource dataSource() {
+        DriverManagerDataSource dataSource = new DriverManagerDataSource();
+        dataSource.setDriverClassName("org.h2.Driver");
+        dataSource.setUrl("jdbc:h2:mem:testdb");
+        dataSource.setUsername("sa");
+        dataSource.setPassword("");
+        return dataSource;
+    }
+}
+package com.example.util;
+
+import javax.sql.DataSource;
+import org.hibernate.SessionFactory;
+import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.hibernate.cfg.Configuration;
+import org.hibernate.service.ServiceRegistry;
+
+public class HibernateUtil {
+
+    private static SessionFactory sessionFactory;
+
+    public static SessionFactory getSessionFactory(DataSource dataSource) {
+        if (sessionFactory == null) {
+            try {
+                Configuration configuration = new Configuration();
+                configuration.setDataSource(dataSource);
+                configuration.addAnnotatedClass(com.example.model.User.class); // Add your entities here
+                configuration.configure();
+
+                ServiceRegistry serviceRegistry = new StandardServiceRegistryBuilder()
+                        .applySettings(configuration.getProperties()).build();
+
+                sessionFactory = configuration.buildSessionFactory(serviceRegistry);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return sessionFactory;
+    }
+}
+
+package com.example.dao;
+
+import com.example.model.User;
+import com.example.util.HibernateUtil;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.util.List;
+
+@Repository
+public class UserDaoImpl implements UserDao {
+
+    private final DataSource dataSource;
+
+    @Autowired
+    public UserDaoImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+    @Override
+    public void save(User user) {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory(dataSource).openSession()) {
+            transaction = session.beginTransaction();
+            session.save(user);
+            transaction.commit();
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public User getById(Long id) {
+        try (Session session = HibernateUtil.getSessionFactory(dataSource).openSession()) {
+            return session.get(User.class, id);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<User> getAll() {
+        try (Session session = HibernateUtil.getSessionFactory(dataSource).openSession()) {
+            return session.createQuery("from User").list();
+        }
+    }
+
+    @Override
+    public void update(User user) {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory(dataSource).openSession()) {
+            transaction = session.beginTransaction();
+            session.update(user);
+            transaction.commit();
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void delete(Long id) {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory(dataSource).openSession()) {
+            transaction = session.beginTransaction();
+            User user = session.get(User.class, id);
+            if (user != null) {
+                session.delete(user);
+                transaction.commit();
+            }
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+}
+
+
+
+openSession():
+The openSession() method is used to obtain a new, non-managed Hibernate Session object. Each time openSession() is called, it returns a new Session instance. It's typically 
+used when you need to manage the Session lifecycle manually, such as when dealing with non-transactional operations or when you want explicit control over session creation 
+and destruction
+
+// Suppose you have a HibernateUtil class that provides sessionFactory
+SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
+
+// Open a new session manually using openSession()
+Session session1 = sessionFactory.openSession();
+
+try {
+    // Perform operations with the session
+    Transaction transaction = session1.beginTransaction();
+    
+    // Example: Saving a new entity
+    User user = new User("John Doe", "john@example.com");
+    session1.save(user);
+    
+    transaction.commit(); // Commit the transaction
+} catch (Exception e) {
+    // Handle exceptions
+    e.printStackTrace();
+} finally {
+    session1.close(); // Close the session manually
+}
+getCurrentSession():
+To obtain the current Hibernate Session object bound to the current thread's context.
+The session is automatically managed by Hibernate.
+It's typically associated with a transaction lifecycle—opened when a transaction begins and closed when it ends.
+// Suppose you have a Spring-managed service class
+@Service
+public class UserService {
+
+    @Autowired
+    private SessionFactory sessionFactory; // Inject sessionFactory
+
+    @Transactional
+    public void createUser(String name, String email) {
+        // Get the current session automatically managed by Spring
+        Session session2 = sessionFactory.getCurrentSession();
+
+        try {
+            // Example: Saving a new entity
+            User user = new User(name, email);
+            session2.save(user);
+        } catch (Exception e) {
+            // Handle exceptions
+            e.printStackTrace();
+        }
+        // No need to manually close session2; Spring handles it
+    }
+}
+
+
+Summary
+Manual Session Management (openSession()):
+You control session lifecycle (open/close).
+Suitable for standalone applications or specific use cases requiring manual management.
+Automatic Session Management (getCurrentSession()):
+Hibernate session is managed automatically by frameworks like Spring.
+Ideal for transactional environments where session lifecycle aligns with transaction boundaries.
+Simplifies code by delegating session lifecycle management to the framework.
+
+
+Log:
+<!-- Dependency for SLF4J API -->
+<dependency>
+    <groupId>org.slf4j</groupId>
+    <artifactId>slf4j-api</artifactId>
+    <version>${slf4j.version}</version>
+</dependency>
+
+<!-- Dependency for Logback (or another logging implementation) -->
+<dependency>
+    <groupId>ch.qos.logback</groupId>
+    <artifactId>logback-classic</artifactId>
+    <version>${logback.version}</version>
+</dependency>
+Create a logback.xml or logback-spring.xml file in the src/main/resources directory to configure logging behavior
+<configuration>
+    <appender name="consoleAppender" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <appender name="fileAppender" class="ch.qos.logback.core.FileAppender">
+        <file>spring-boot-logging.log</file>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{35} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <root level="info">
+        <appender-ref ref="consoleAppender" />
+        <appender-ref ref="fileAppender" />
+    </root>
+</configuration>
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+public class MyService {
+
+    private static final Logger logger = LoggerFactory.getLogger(MyService.class);
+
+    public void doSomething() {
+        logger.debug("Debug message");
+        logger.info("Info message");
+        logger.warn("Warning message");
+        logger.error("Error message");
+    }
+}
+
+
+<pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{35} - %msg%n</pattern>
+14:30:45.123 [http-nio-8080-exec-1] INFO  com.example.MyService - Processing request
+%logger{35}:limits the logger name to 35 characters to prevent excessively long log entries.Helps identify the source of the log message, such as class or package names.----%logger{35}
+
+logger.info("Processing request");---->
+
+
+chccked with try-catch and Throws
+
+Example with try-catch Block:
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class Example {
+
+    public void readFile(String filename) {
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new FileReader(filename));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+        } catch (IOException e) {
+            // Handle the exception within the method
+            e.printStackTrace();
+        } finally {
+            try {
+                if (reader != null) {
+                    reader.close();
+                }
+            } catch (IOException e) {
+                // Handle closing the resource (if needed)
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Example example = new Example();
+        example.readFile("example.txt");
+    }
+}
+Throws:
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class Example {
+
+    public void readFile(String filename) throws IOException {
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new FileReader(filename));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+        } finally {
+            if (reader != null) {
+                reader.close();
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Example example = new Example();
+        try {
+            example.readFile("example.txt"); // Method call
+        } catch (IOException e) {
+            // Handle the IOException (checked exception)
+            e.printStackTrace();
+        }
+    }
+}
+
+
+Use try-catch blocks when you want to manage (handle) exceptions within the method itself.
+It gives you control over what happens when an exception occurs, allowing you to take specific actions like logging an error message or trying an alternative approach.
+Helpful when you can recover from the exception within the same method and continue with the execution.
+
+Use throws declarations when the method cannot handle the exception itself and wants to pass the responsibility of handling it to the method that calls it.
+It indicates that the method might throw an exception, allowing the caller to decide how to handle or propagate the exception further up the call stack.
+Useful when the method implementation is not equipped to recover from the exception or needs the caller to handle it based on the context.
+
+
+
+--------------------------------------------------------
+
+import javax.persistence.Entity;
+import javax.persistence.Id;
+
+@Entity
+public class Student {
+    @Id
+    private Long id;
+    private String name;
+
+    // Getters and setters
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+    public String getName() {
+        return name;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "Student{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
+    }
+}
+
+hibernate.cfg.xml:
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://hibernate.sourceforge.net/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+        <!-- Database connection settings -->
+        <property name="hibernate.connection.driver_class">com.mysql.jdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/mydatabase</property>
+        <property name="hibernate.connection.username">username</property>
+        <property name="hibernate.connection.password">password</property>
+
+        <!-- Hibernate dialect -->
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+
+        <!-- Echo all executed SQL to stdout -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Enable second level cache -->
+        <property name="hibernate.cache.use_second_level_cache">true</property>
+
+        <!-- Specify the cache provider -->
+        <property name="hibernate.cache.region.factory_class">org.hibernate.cache.ehcache.SingletonEhCacheRegionFactory</property>
+
+        <!-- Define caching strategy for the Student entity -->
+        <class-cache class="com.example.Student" usage="read-write"/>
+    </session-factory>
+</hibernate-configuration>
+public class HibernateSecondLevelCacheExample {
+
+    private static SessionFactory sessionFactory;
+
+    public static void main(String[] args) {
+        sessionFactory = new Configuration().configure("hibernate.cfg.xml").buildSessionFactory();
+
+        Session session1 = sessionFactory.openSession();
+        Session session2 = sessionFactory.openSession();
+
+        persistStudent(session1, new Student(1L, "Alice"));
+
+        retrieveStudent(session1, 1L); // Should hit DB and cache
+
+        // Close session1 before retrieving in session2
+        session1.close();
+
+        retrieveStudent(session2, 1L); // Should retrieve from cache, not DB
+
+        session2.close();
+        sessionFactory.close();
+    }
+
+    private static void persistStudent(Session session, Student student) {
+        Transaction tx = null;
+        try {
+            tx = session.beginTransaction();
+            session.persist(student);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    private static void retrieveStudent(Session session, Long id) {
+        Student student = session.get(Student.class, id);
+        System.out.println("Student retrieved: " + student);
+    }
+}
+
+General Steps to Add Constraints
+Primary Key: Ensures that the column(s) contain unique values and do not contain NULLs.
+Foreign Key: Ensures that the column values correspond to values in another table's primary key or unique key.
+Unique: Ensures that the column values are unique across the table.
+Check: Ensures that the column values meet a specific condition.
+Not Null: Ensures that the column cannot contain NULL values
+CREATE TABLE employees (
+    employee_id INT,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    email VARCHAR(255),
+    department_id INT,
+    salary DECIMAL(10, 2)
+);
+
+-- Adding a primary key constraint
+ALTER TABLE employees
+ADD CONSTRAINT pk_employees PRIMARY KEY (employee_id);
+
+-- Adding a foreign key constraint
+ALTER TABLE employees
+ADD CONSTRAINT fk_department
+FOREIGN KEY (department_id) REFERENCES departments(department_id);
+
+-- Adding a unique constraint
+ALTER TABLE employees
+ADD CONSTRAINT unique_email UNIQUE (email);
+
+-- Adding a check constraint
+ALTER TABLE employees
+ADD CONSTRAINT check_salary
+CHECK (salary > 0);
+
+-- Adding a not null constraint
+ALTER TABLE employees
+MODIFY COLUMN email VARCHAR(255) NOT NULL;
+

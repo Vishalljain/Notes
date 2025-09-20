@@ -1,0 +1,58 @@
+| **Pointcut Description**                               | **Pointcut Expression**                                              | **Number of Stars** | **Explanation** |
+|--------------------------------------------------------|----------------------------------------------------------------------|---------------------|-----------------|
+| **Any method execution within a package**              | `execution(* com.example.demo.service.*.*(..))`                      | 3                   | Matches any method (`*`) with any return type, within the `com.example.demo.service` package (`*.*`), with any parameters (`(..)`). |
+| **Specific method in a specific class**                | `execution(* com.example.demo.service.UserService.getUserById(..))`  | 1                   | Matches the `getUserById` method in the `UserService` class, with any return type (`*`) and any parameters (`(..)`). |
+| **Methods returning a specific type**                  | `execution(String com.example.demo.service..*(..))`                  | 1                   | Matches methods returning `String` within the `com.example.demo.service` package (including sub-packages), with any method name (`*`) and any parameters (`(..)`). |
+| **Methods with specific arguments**                    | `execution(* com.example.demo.service.UserService.getUserById(int))` | 1                   | Matches the `getUserById` method in the `UserService` class, returning any type (`*`), with a single `int` argument. |
+| **All methods within a specific class**                | `execution(* com.example.demo.service.UserService.*(..))`            | 2                   | Matches any method (`*`) within the `UserService` class (`UserService.*`), with any return type and any parameters (`(..)`). |
+| **All public methods in any class**                    | `execution(public * *(..))`                                         | 2                   | Matches any `public` method (`public *`) in any class (`*`), with any return type and any parameters (`(..)`). |
+| **Methods in any class in a specific package**         | `execution(* com.example.demo..*(..))`                              | 2                   | Matches any method (`*`) within the `com.example.demo` package (including all sub-packages), with any return type and any parameters (`(..)`). |
+| **Methods annotated with a specific annotation**       | `execution(* (@org.springframework.web.bind.annotation.GetMapping *).*(..))` | 3          | Matches any method (`*`) annotated with `@GetMapping` from Spring Web (`@org.springframework.web.bind.annotation.GetMapping`), with any return type and any parameters (`(..)`). |
+| **All methods except setters and getters**             | `execution(* com.example.demo..*.*(..)) && !execution(* com.example.demo..*.get*()) && !execution(* com.example.demo..*.set*())` | 4 | Matches any method (`*`) within the `com.example.demo` package (including all sub-packages) except for methods starting with `get` or `set`. |
+| **Methods within a specific package and sub-packages** | `execution(* com.example.demo..*.*(..))`                            | 3                   | Matches any method (`*`) within the `com.example.demo` package (including all sub-packages), with any return type and any parameters (`(..)`). |
+
+Any method execution within a package
+
+Pattern: execution(* com.example.demo.service.*.*(..))
+Explanation: Imagine your computer has a folder called service inside another folder named demo, which is inside a folder named example. This pattern matches any action (method execution) you do inside that service folder.
+Methods in any class in a specific package and sub-packages
+
+Pattern: execution(* com.example.demo..*.*(..))
+Explanation: This pattern extends beyond just one folder (com.example.demo). It covers all folders and sub-folders (..) within com.example.demo. For example, if demo has folders like service, repository, etc., this pattern matches any action you do in any of those folders.
+
+
+Pointcut Expression:
+Pattern: execution(String com.example.demo.service..*(..))
+Explanation:
+execution: Indicates that this is a pointcut expression that matches method executions.
+
+String: Specifies that we are looking for methods that return a String type.
+
+com.example.demo.service..: Defines the package path where we are searching for methods. Here, com.example.demo.service specifies the service package inside the demo package inside the com.example package. The .. following service means that we are including all sub-packages and classes within the service package.
+
+*(..): Matches any method name (*) with any parameters ((..)). This means we are not specifying a particular method name or parameter types; instead, we are interested in any method within the specified package and its sub-packages that returns a String.
+
+3. Methods returning a specific type
+Pattern: execution(String com.example.demo.service..*(..))
+Explanation: Imagine you're looking for methods that give you back a specific kind of object. For example, in your computer's service folder inside demo inside example, you want methods that return a String (like a book title or a movie name). This pattern matches those specific methods.
+4. Methods with specific arguments
+Pattern: execution(* com.example.demo.service.UserService.getUserById(int))
+Explanation: This pattern helps you find methods that need specific pieces of information (arguments). For example, in the UserService room of your computer's service folder inside demo, you're looking for a method called getUserById that requires a number (integer) as an argument. This pattern matches that specific method.
+5. All methods within a specific class
+Pattern: execution(* com.example.demo.service.UserService.*(..))
+Explanation: Sometimes you want to monitor or apply rules to every action (method) that happens within a specific room (class). For example, in the UserService room of your computer's service folder inside demo, you want to know whenever any action (method) happens, no matter what it's called or what it does. This pattern matches any method inside the UserService class.
+6. All public methods in any class
+Pattern: execution(public * *(..))
+Explanation: This pattern helps you find methods that anyone can use and see (public methods) in any room (class) on your computer. For example, you might want to check every public action (method) in your whole project, no matter where it is or what it does. This pattern matches those methods.
+7. Methods in any class in a specific package
+Pattern: execution(* com.example.demo..*(..))
+Explanation: This pattern covers all actions (methods) that happen in any room (class) within a specific folder (package) on your computer. For example, in the demo folder inside example, you want to monitor or apply rules to every action (method) in any room (class), no matter what they're called or what they do. This pattern matches those methods.
+8. Methods annotated with a specific annotation
+Pattern: execution(* (@org.springframework.web.bind.annotation.GetMapping *).*(..))
+Explanation: Annotations are like special marks you put on certain actions (methods) in your project. For example, in Spring Web, you might have marked some methods with @GetMapping to handle requests for web pages. This pattern helps you find and apply rules to those specific methods marked with @GetMapping, no matter where they are in your project.
+9. All methods except setters and getters
+Pattern: execution(* com.example.demo..*.*(..)) && !execution(* com.example.demo..*.get*()) && !execution(* com.example.demo..*.set*())
+Explanation: In your project, you might have special methods that only get information (getters) or set information (setters) in rooms (classes). Sometimes you want to focus on other methods. This pattern helps you find every action (method) in any room (class) in your project, except for the methods that start with get or set.
+10. Methods within a specific package and sub-packages
+Pattern: execution(* com.example.demo..*.*(..))
+Explanation: Your project might have many folders (packages) and rooms (classes) inside them. This pattern covers all actions (methods) that happen in any room (class) within a specific folder (package) on your computer. For example, in the demo folder and all its folders inside, you want to monitor or apply rules to every action (method) in any room (class). This pattern matches those methods.

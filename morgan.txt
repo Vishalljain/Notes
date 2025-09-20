@@ -1,0 +1,90 @@
+@RestController
+public class UserController{
+
+@Autowired
+UserService userService;
+
+
+@GetMapping("/getAllUsers")
+public List<User> getAllUsers(){
+return userService.getAllUsers();--->
+
+}
+
+
+
+
+@Injectable({
+providedin:root
+})
+
+export class UserService{
+		apiUrl = http:8080/loclhost/getAllUsers
+ 
+  constructor(private http:HttpClient)
+  
+  getAllUsersIntervalFiveYears():Observable<User[]>{
+    return http.get(apiUrl);
+  }
+
+
+}
+
+export class SnackbarService{
+ 
+  constructor(private sncakbar:MatSnackbar)
+  
+  openSnackbar(msg:string, action:string=close){
+     this.sncakbar.open(msg,action,durtaion={
+	 3000;
+  })
+
+
+}
+
+export class UserComponent implements Oninit{
+    user[] : User
+   constructor(public userService : UserService, public snackbarService:SnackbarService)
+   
+  
+   this.user= this.userService.getAllUsers.subscribe
+
+}
+
+liftService 4 to 4 10 floors in any floor 
+@
+class Lift{
+int currentFloor;
+boolean button;
+LiftStatus status;
+}
+
+enum Status{
+Idle,
+Stop,
+Upward,
+Downward,
+
+}
+
+
+classLift Mangement{
+  List<Lift> liftDetails = new ArrayList();
+   int userClickedButton(int floorNo){
+     
+	
+
+}
+
+
+}
+
+
+
+
+  
+
+
+
+
+

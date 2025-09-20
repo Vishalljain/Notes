@@ -1,0 +1,305 @@
+ class A{
+		 int a = 10;
+			void method1(){
+				System.out.println("A Class method1"+a);
+			}
+		 }
+ 
+		public class B extends A {
+			int a=20;
+			void method1(){
+				System.out.println("B Class method1"+a);
+			}
+ 
+			public static void main(String[] args) {
+				A aObj= new B();
+				System.out.println(aObj.a);//20
+			}
+		}
+
+
+o/p - 10;
+The reason the output is 10 and not 20 lies in how Java handles instance variables versus methods:
+
+Key Points to Understand:
+Instance Variables Are Resolved at Compile-Time:
+
+Instance variables are determined by the reference type, not the runtime object type.
+In your code, aObj is of type A. So, aObj.a will refer to the a variable defined in class A.
+Methods Are Resolved at Runtime (Polymorphism):
+
+When calling a method, Java uses the runtime object type to determine which version of the method to invoke.
+If you called aObj.method1(), it would invoke the overridden method1() from class B.
+
+class A {
+    int a = 10;
+
+    void method1() {
+        System.out.println("A Class method1: " + a);
+    }
+}
+
+public class B extends A {
+    int a = 20;
+
+    void method1() {
+        System.out.println("B Class method1: " + a);
+    }
+
+    public static void main(String[] args) {
+        A aObj = new B();
+
+        System.out.println(aObj.a);         // Outputs 10 (variable resolved by reference type `A`)
+        aObj.method1();                     // Outputs "B Class method1: 20" (method resolved by runtime type `B`)
+
+        System.out.println(((B) aObj).a);   // Outputs 20 (variable from `B` accessed via casting)
+    }
+}
+
+
+==============================	
+class A {  
+    protected void msg() {
+        System.out.println("Hello java");
+    }  
+}  
+
+public class Simple extends A {  
+    @Override
+      void msg() { 
+        System.out.println("Hello java1");
+    }  
+
+    public static void main(String args[]) {  
+        Simple obj = new Simple();  
+        obj.msg();  
+    }  
+}
+ 
+
+When overriding a method, the overriding method cannot reduce the visibility of the original method
+void msg() here use public or protected
+=====================
+class TestExceptionPropagation{  
+  void m(){  
+    throw new java.io.IOException("device error"); 
+  }  
+  void n(){  
+    m();  
+  }  
+  void p(){  
+   try{  
+    n();  
+   }catch(Exception e){System.out.println("exception handled");}  
+  }  
+  public static void main(String args[]){  
+   TestExceptionPropagation obj=new TestExceptionPropagation();  
+   obj.p();  
+   System.out.println("normal flow");  
+  }  
+}  
+=============================
+
+public class EmployeeHashMap {
+	private int empCode;
+	private String name;
+	public EmployeeHashMap(int empCode, String name) {
+	this.empCode = empCode;
+	this.name = name;
+	}
+	@Override
+	public int hashCode() {
+	return 1;
+	}
+	@Override
+	public boolean equals(Object obj) {
+	return true;
+	}
+	public static void main(String[] args) {
+	Map<EmployeeHashMap, String> map = new HashMap<EmployeeHashMap, String>();
+	EmployeeHashMap e1 = new EmployeeHashMap(101, "emp101");
+	map.put(e1, "hello");
+	EmployeeHashMap e2 = new EmployeeHashMap(102, "emp102");
+	map.put(e2, "world");
+	System.out.println(map.get(e1));//hello
+	System.out.println(map.get(e2));//hello
+	System.out.println(map.size());//1
+	}
+}
+Note:If you create two Emp objects that return the same hashCode() and always return true from the equals() method, but do not add them to a collection, then two distinct objects are still created in memory
+
+Emp e = new Emp(101, "Vishal");
+Emp e1 = new Emp(101, "Vishal");
+Object Creation:
+
+Even though the two objects e and e1 have the same hashCode() and equals() returns true, they are separate objects in memory.
+When you call new Emp(101, "Vishal") twice, two distinct objects are created, because the new keyword creates a new instance each time, even if the objects are logically equal.
+coming to map: as it is return same hashcode and equals so o/p will be 
+world
+world
+1
+When map.put(e2, "world") is called:
+The hashCode() method returns the same value (1) as for e1, so the bucket is the same.
+The equals() method returns true when comparing e2 with e1.
+Because the HashMap considers e1 and e2 to be the same key (due to equals() returning true), the value associated with the key is updated to "world".
+
+1. How hashCode() is Used in a HashMap:
+hashCode() is used by the HashMap to determine the bucket in which the key-value pair should be placed. The HashMap stores key-value pairs in an array of buckets, and each bucket corresponds to a hash code value.
+When you call map.put(e1, "Value1"), the hashCode() of e1 is calculated, and the HashMap uses this hash code to determine the bucket index where the key-value pair should go.
+The hash code is not the final decision point for whether two keys are equal; it’s just a preliminary step to help narrow down the search to the correct bucket.
+int hash = key.hashCode();
+int bucketIndex = hash % capacity;
+The capacity is the total number of buckets in the HashMap. The hashCode() will be used to decide which bucket the key belongs to, and that bucket will store the key-value pair.
+
+2. How equals() is Used in a HashMap:
+Once the HashMap has identified the correct bucket based on the hashCode(), it then uses the equals() method to check if the key you're looking for (or inserting) is already present in that bucket.
+If two keys have the same hash code, but are not equal (according to the equals() method), they are stored in the same bucket but as separate entries (called a collision).
+If two keys have the same hash code and the equals() method returns true, it means the keys are considered identical, and the Map will treat them as the same key. This leads to the value being replaced if you try to insert a new key-value pair with the same key.
+=================
+
+String str ="This is a mock code"
+ 
+"siht si a kcom edoc"
+
+Arrays.stream(str.split(" ")).(x->new StringBuilder(x).reverse().toString()).collect(Collectors.joining(" "));
+
+String[] arr = new String[5];
+           arr[0]="A";
+           arr[1]="B";
+
+u have method (arr);
+
+arr[3] = null
+
+if(arr[i]!=null){
+
+}else{
+  Optional.ofNullable(arr[i]);
+}
+======================
+interface InterfaceA {
+    default void display() {
+        System.out.println("Display from InterfaceA");
+    }
+}
+
+interface InterfaceB {
+    default void display() {
+        System.out.println("Display from InterfaceB");
+    }
+}
+
+class MyClass implements InterfaceA, InterfaceB {
+    // This will cause a conflict
+    public void display() {
+        // You need to override to resolve the conflict
+        InterfaceA.super.display(); // Or InterfaceB.super.display();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        MyClass obj = new MyClass();
+        obj.display();  // Calls the overridden method
+    }
+}
+
+A.super.m1()
+B.super.m2()
+========================
+
+//primary vs qualifier===If both are used, @Qualifier overrides @Primary, and the specified bean will be injected
+@Component
+@Primary
+public class ServiceA implements MyService {
+    @Override
+    public void execute() {
+        System.out.println("Executing ServiceA");
+    }
+}
+
+@Component
+@Qualifier("serviceB")
+public class ServiceB implements MyService {
+    @Override
+    public void execute() {
+        System.out.println("Executing ServiceB");
+    }
+}
+
+@Service
+public class MyClient {
+    private final MyService myService;
+
+    @Autowired
+    public MyClient(@Qualifier("serviceB") MyService myService) {
+        this.myService = myService;
+    }
+
+    public void perform() {
+        myService.execute();  // Will use ServiceB because of @Qualifier
+    }
+}
+===============
+//lazy exception
+
+=============
+Emp (table)->Columns:-  eid, ename, Did,
+Dept(table) ->Columns:-  Did, dname
+
+emp details in depart name it without using where clause
+
+SELECT e.*, d.name 
+FROM Emp e 
+INNER JOIN Dept d 
+ON e.Did = d.Did 
+AND d.dname = "IT";
+
+SELECT e.eid,e.ename,d.dname FROM Emp e JOIN Dept d ON e.Did = d.Did AND d.dname = 'IT';
+
+SELECT e.*, d.dname 
+FROM Emp e 
+INNER JOIN Dept d ON e.Did = d.Did
+WHERE d.dname = 'IT';
+
+=====================================
+ID   Name 		 Salary   MNGR ID 
+1	John Smith	  10000	  3
+2	Jane Anderson 12000	  3
+3	Tom Lanon	  15000	  4
+4	Anne Connor	  20000	
+ 
+Result :
+ 
+1	John Smith	   	Tom Lanon
+2	Jane Anderson  	Tom Lanon
+3	Tom Lanon	   	Anne Connor
+
+SELECT e.ID, e.Name, m.Name AS Manager
+FROM Employee e
+LEFT JOIN Employee m ON e.MNGR_ID = m.ID;
+
+==================================
+Scenario 1: Only hashCode() is overridden, but not equals()
+What happens?
+If you only override hashCode() and don't override equals(), the HashMap will try to check if two objects are the same based on their hash code. However, it will still use the default equals() method, which checks if the two objects are actually the same object in memory (reference equality).
+
+Problem:
+Even if two objects have the same logical value (e.g., two employees with the same ID), the HashMap will treat them as different objects because the default equals() method compares memory addresses (reference equality), not their actual content.
+
+Result:
+Two objects that should be considered equal might be stored as separate keys in the HashMap.
+
+Scenario 2: Only equals() is overridden, but not hashCode()
+What happens?
+If you override equals() but don't override hashCode(), the HashMap will still use different hash codes for the objects because the default hashCode() method is used. This means the HashMap may put the logically equal objects in different "buckets", even though equals() would say they are the same.
+
+Problem:
+The HashMap will not find the object properly when you try to get it because it will use the wrong bucket based on hashCode(), even though equals() says the objects are logically equal.
+
+Result:
+The objects might be stored in different places in the HashMap even though they are equal by content.
+
+If you override hashCode() but not equals(), two equal objects might be treated as different in the HashMap because it checks the memory location, not the actual content. If you override equals() but not hashCode(), the HashMap may not store the objects correctly, causing it to fail when trying to find them later, even if they are equal by content. Both methods should be overridden together to make sure objects are stored and retrieved correctly.
+
+

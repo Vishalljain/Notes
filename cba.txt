@@ -1,0 +1,287 @@
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TemperatureUpdater {
+    public static void main(String[] args) {
+        String url = "jdbc:mysql://localhost:3306/your_database";
+        String username = "your_username";
+        String password = "your_password";
+
+        // Define batch size
+        int batchSize = 10000;
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            System.out.println("Database connected!");
+
+            // Query to select records in Celsius
+            String selectQuery = "SELECT id, temperature FROM temperature_table WHERE record_date < '2022-01-01' LIMIT ?";
+            PreparedStatement selectStmt = conn.prepareStatement(selectQuery);
+            selectStmt.setInt(1, batchSize);
+
+            // Query to update records
+            String updateQuery = "UPDATE temperature_table SET temperature = ? WHERE id = ?";
+            PreparedStatement updateStmt = conn.prepareStatement(updateQuery);
+
+            // Query to log failures
+            String logFailureQuery = "INSERT INTO failed_temperature_updates (id, error_message) VALUES (?, ?)";
+            PreparedStatement logStmt = conn.prepareStatement(logFailureQuery);
+
+            boolean moreRecords = true;
+            while (moreRecords) {
+                ResultSet rs = selectStmt.executeQuery();
+                List<Integer> failedIds = new ArrayList<>();
+                moreRecords = false;
+
+                // Process each record
+                while (rs.next()) {
+                    moreRecords = true;
+                    int id = rs.getInt("id");
+                    double celsius = rs.getDouble("temperature");
+
+                    try {
+                        // Convert Celsius to Fahrenheit
+                        double fahrenheit = (celsius * 9 / 5) + 32;
+
+                        // Add to batch update
+                        updateStmt.setDouble(1, fahrenheit);
+                        updateStmt.setInt(2, id);
+                        updateStmt.addBatch();
+                    } catch (Exception e) {
+                        System.err.println("Failed to process record ID: " + id + " - " + e.getMessage());
+                        failedIds.add(id);
+
+                        // Log failure
+                        logStmt.setInt(1, id);
+                        logStmt.setString(2, e.getMessage());
+                        logStmt.addBatch();
+                    }
+                }
+
+                // Execute batch update
+                try {
+                    updateStmt.executeBatch();
+                } catch (Exception e) {
+                    System.err.println("Batch update failed: " + e.getMessage());
+                }
+
+                // Execute batch logging for failed records
+                try {
+                    logStmt.executeBatch();
+                } catch (Exception logEx) {
+                    System.err.println("Failed to log errors: " + logEx.getMessage());
+                }
+
+                // Retry failed records individually
+                for (int id : failedIds) {
+                    try {
+                        PreparedStatement retryStmt = conn.prepareStatement("SELECT temperature FROM temperature_table WHERE id = ?");
+                        retryStmt.setInt(1, id);
+                        ResultSet retryRs = retryStmt.executeQuery();
+
+                        if (retryRs.next()) {
+                            double celsius = retryRs.getDouble("temperature");
+                            double fahrenheit = (celsius * 9 / 5) + 32;
+
+                            // Update the record
+                            updateStmt.setDouble(1, fahrenheit);
+                            updateStmt.setInt(2, id);
+                            updateStmt.executeUpdate();
+                        }
+                    } catch (Exception retryEx) {
+                        System.err.println("Retry failed for record ID: " + id + " - " + retryEx.getMessage());
+                        // Optional: Log retry failure
+                    }
+                }
+            }
+
+            System.out.println("Temperature update process completed!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+interface addTwoNumbers{
+ void add(int a, int b)
+ 
+ }
+ 
+class Main{
+psvm(){
+
+addTwoNumbers data = (a,b)->sop(a+b);
+data.add(2,3);
+
+}
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TemperatureUpdater {
+    public static void main(String[] args) {
+        String url = "jdbc:mysql://localhost:3306/your_database";
+        String username = "your_username";
+        String password = "your_password";
+
+        // Define batch size
+        int batchSize = 10000;
+
+        try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            System.out.println("Database connected!");
+
+            // Query to select records in Celsius
+            String selectQuery = "SELECT id, temperature FROM temperature_table WHERE record_date < '2022-01-01' LIMIT ?";
+            PreparedStatement selectStmt = conn.prepareStatement(selectQuery);
+            selectStmt.setInt(1, batchSize);
+
+            // Query to update records
+            String updateQuery = "UPDATE temperature_table SET temperature = ? WHERE id = ?";
+            PreparedStatement updateStmt = conn.prepareStatement(updateQuery);
+
+            // Query to log failures
+            String logFailureQuery = "INSERT INTO failed_temperature_updates (id, error_message) VALUES (?, ?)";
+            PreparedStatement logStmt = conn.prepareStatement(logFailureQuery);
+
+            boolean moreRecords = true;
+            while (moreRecords) {
+                ResultSet rs = selectStmt.executeQuery();
+                List<Integer> failedIds = new ArrayList<>();
+                moreRecords = false;
+
+                // Process each record
+                while (rs.next()) {
+                    moreRecords = true;
+                    int id = rs.getInt("id");
+                    double celsius = rs.getDouble("temperature");
+
+                    try {
+                        // Convert Celsius to Fahrenheit
+                        double fahrenheit = (celsius * 9 / 5) + 32;
+
+                        // Add to batch update
+                        updateStmt.setDouble(1, fahrenheit);
+                        updateStmt.setInt(2, id);
+                        updateStmt.addBatch();
+                    } catch (Exception e) {
+                        System.err.println("Failed to process record ID: " + id + " - " + e.getMessage());
+                        failedIds.add(id);
+
+                        // Log failure
+                        logStmt.setInt(1, id);
+                        logStmt.setString(2, e.getMessage());
+                        logStmt.addBatch();
+                    }
+                }
+
+                // Execute batch update
+                try {
+                    updateStmt.executeBatch();
+                } catch (Exception e) {
+                    System.err.println("Batch update failed: " + e.getMessage());
+                }
+
+                // Execute batch logging for failed records
+                try {
+                    logStmt.executeBatch();
+                } catch (Exception logEx) {
+                    System.err.println("Failed to log errors: " + logEx.getMessage());
+                }
+
+                // Retry failed records individually
+                for (int id : failedIds) {
+                    try {
+                        PreparedStatement retryStmt = conn.prepareStatement("SELECT temperature FROM temperature_table WHERE id = ?");
+                        retryStmt.setInt(1, id);
+                        ResultSet retryRs = retryStmt.executeQuery();
+
+                        if (retryRs.next()) {
+                            double celsius = retryRs.getDouble("temperature");
+                            double fahrenheit = (celsius * 9 / 5) + 32;
+
+                            // Update the record
+                            updateStmt.setDouble(1, fahrenheit);
+                            updateStmt.setInt(2, id);
+                            updateStmt.executeUpdate();
+                        }
+                    } catch (Exception retryEx) {
+                        System.err.println("Retry failed for record ID: " + id + " - " + retryEx.getMessage());
+                        // Optional: Log retry failure
+                    }
+                }
+            }
+
+            System.out.println("Temperature update process completed!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+interface addTwoNumbers{
+ void add(int a, int b)
+ 
+ }
+ 
+class Main{
+psvm(){
+
+addTwoNumbers data = (a,b)->sop(a+b);
+data.add(2,3);
+
+}
+
+Employee entity list -> id, name, age, gender, Department, salary
+
+youngest male emp whi dept name is product ==>output youngest emp
+
+Optional<Employee> emp =list.stream().filter(x->x.getDepartment=="product").sorted(Comparator.comapring(Employee::getAge).reverse()).findFirst();
+sop(emp.get);
+
+//stream ===2 maps
+map a and map b--->map a shld be in map b and dsicard the data b 
+
+map1 {1=1,2=2,3=3}
+map2   {5=5,1=1,2=2,3=3}
+
+for(Map.Entry<Integer,Integer> hmap : map1.entryset()){
+for(Map.Entry<Integer,Integer> hmap2 : map2.entryset()){
+if(hmap.getKey().contains(hmap2.getKey()){
+   hmap2.put(hmap2.getKey, hmap2.getValue);
+}
+
+
+package vs mvn clean install
+
+@RequestMapping("\api\v1")
+class EmployeeController{
+
+@Autowired
+EmployeesERVICE empService;
+
+@PostMapping("/createEmp")
+public ResponseEntity<Employee> createEmployee(@Valid @ResquestBody Employee emp){
+   Employee emp = empService.saveEmployee(emp);
+   return new ResponseEntity(emp, HttpStatus.Created);
+
+
+emp===> id, name, salary
+
+
+duplicate entry...bad data 
+
+1 Vishal 1000
+1 Vishal 1000
+2 Heenal 1000
+1 Vishal 1000
+
+select name , id , salary count(*) from Employee groupBy name having count(*)>1; 
+1 Vishal 1000 3 
+
+delete from Employee where id not in(Select min(id) from Employee groupBy ename);
+
+employee component:
+
+reactive Form
+
+onSubmit(form){
+
+}
+
+
+//

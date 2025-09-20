@@ -1,0 +1,2148 @@
+•  application-dev.properties: Configuration for the development environment.
+•  application-test.properties: Configuration for the test environment.
+•  application-prod.properties: Configuration for the production environment.
+
+spring.profiles.active=dev
+or 
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
+@Configuration
+public class DataSourceConfig {
+
+    @Bean
+    @Profile("dev")
+    public DataSource devDataSource() {
+        return new H2DataSource();
+    }
+
+    @Bean
+    @Profile("prod")
+    public DataSource prodDataSource() {
+        return new MysqlDataSource();
+    }
+}here again same we can use spring.profiles.active=dev
+
+
+Validation in Spring Boot can be efficiently handled using the Java Bean Validation (JSR-380) API, 
+<dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+	
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
+
+public class User {
+
+    @NotBlank(message = "Name is mandatory")
+    @Size(min = 2, max = 30, message = "Name must be between 2 and 30 characters")
+    private String name;
+
+    @NotBlank(message = "Email is mandatory")
+    @Email(message = "Email should be valid")
+    private String email;
+
+    @NotBlank(message = "Password is mandatory")
+    @Size(min = 8, message = "Password must be at least 8 characters long")
+    private String password;
+
+    // Getters and setters
+}
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    @PostMapping
+    public ResponseEntity<?> createUser(@Valid @RequestBody User user, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            Map<String, String> errors = new HashMap<>();
+            for (FieldError error : bindingResult.getFieldErrors()) {
+                errors.put(error.getField(), error.getDefaultMessage());
+            }
+            return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        }
+
+        // Save the user
+        // userService.save(user);
+
+        return new ResponseEntity<>(user, HttpStatus.CREATED);
+    }
+}
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getAllErrors().forEach((error) -> {
+            String fieldName = ((FieldError) error).getField();
+            String errorMessage = error.getDefaultMessage();
+            errors.put(fieldName, errorMessage);
+        });
+        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+    }
+}
+@PathVariable is used to extract values from the URI of a RESTful web service. 
+It allows you to capture URI template variables and use them as method parameters in your controller or handler methods.
+
+the finalize() method in Java is a special method that you can override in your class to do some cleanup tasks before the Java runtime destroys 
+an object that is no longer being used. Here's a straightforward explanation
+When an object is no longer referenced by any part of your program, the Java garbage collector eventually decides to free up its memory.
+Before actually discarding the object, the garbage collector checks if the object has a finalize() method.
+If it does, the finalize() method is called once, allowing the object to release any resources it holds.
+
+Executor Interface: Represents a simple interface for executing tasks asynchronously. The ExecutorService extends this interface and provides more functionality.
+ExecutorService in Java is an interface that extends the base Executor interface.
+ It provides a higher-level abstraction for managing and executing asynchronous tasks in a multithreaded environment. 
+ Java provides several types of ExecutorService implementations through utility methods in the Executors class:
+ FixedThreadPool: Executes tasks using a fixed number of threads.
+ExecutorService executor = Executors.newFixedThreadPool(10);
+
+CachedThreadPool: Creates new threads as needed, but reuses previously constructed threads when available.
+ExecutorService executor = Executors.newCachedThreadPool();
+
+SingleThreadExecutor: Executes tasks sequentially using a single worker thread.
+ExecutorService executor = Executors.newSingleThreadExecutor();
+
+ScheduledThreadPool: Executes tasks after a delay, or periodically.
+ScheduledExecutorService executor = Executors.newScheduledThreadPool(10);
+
+
+ClassNotFoundException is a checked exception that occurs when an application tries to load a class using its fully qualified name but the class definition cannot be found. This typically happens at runtime using methods such as Class.forName(), ClassLoader.loadClass(), or ClassLoader.findSystemClass().
+
+When does it occur?
+The specified class is not available in the classpath.
+The class name is misspelled or incorrect.
+The class file is missing from the JAR or directory structure.
+Example
+java
+Copy code
+public class Example {
+    public static void main(String[] args) {
+        try {
+            Class<?> clazz = Class.forName("com.example.NonExistentClass");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace(); // Handle the exception
+        }
+    }
+}
+How to handle it?
+Ensure the class is in the classpath.
+Verify the class name and package are correct.
+Check your build configuration to ensure all dependencies are included.
+NoClassDefFoundError
+What is it?
+NoClassDefFoundError is an Error (not an Exception) that occurs when the Java Virtual Machine (JVM) or a class loader tries to load a class that was present during compile-time but is missing at runtime. Unlike ClassNotFoundException, which is a checked exception, NoClassDefFoundError is an unchecked error, and it usually indicates a serious problem that prevents the application from running.
+
+When does it occur?
+The class was present during compilation but is not found during runtime.
+The classpath has changed after compilation.
+There are dependencies or classes that have been removed or not properly packaged.
+Issues with class loading hierarchy or class loaders.
+Example
+java
+Copy code
+public class Example {
+    public static void main(String[] args) {
+        Example example = new Example();
+        example.run();
+    }
+
+    public void run() {
+        NonExistentClass nec = new NonExistentClass();
+    }
+}
+
+In Java's CompletableFuture API, supplyAsync and runAsync are methods used to asynchronously execute tasks. 
+They are used when you want to run a task asynchronously and potentially obtain a result or perform an action after the task completes.
+supplyAsync is used when you have a task that returns a result,
+runAsync is used when you have a task that doesn't return a result (i.e., it's a Runnable)
+import java.util.concurrent.CompletableFuture;
+
+public class SupplyAsyncExample {
+    public static void main(String[] args) {
+        CompletableFuture<Integer> future = CompletableFuture.supplyAsync(() -> {
+            // Simulate a long-running computation
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            return 42;
+        });
+
+        future.thenAccept(result -> System.out.println("Result: " + result));
+
+        // To keep the main thread alive for demonstration purposes
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+import java.util.concurrent.CompletableFuture;
+
+public class RunAsyncExample {
+    public static void main(String[] args) {
+        CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+            // Simulate some asynchronous task
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            System.out.println("Task completed");
+        });
+
+        // To keep the main thread alive for demonstration purposes
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+HashMap Internal Working (Java 8)
+1. Bucket-Based Collision Resolution
+In earlier versions of Java, when multiple keys hash to the same bucket (hash collision), entries in that bucket were stored in a linked list. 
+This could lead to performance degradation in scenarios where many keys hash to the same bucket, resulting in a linear search time proportional 
+to the number of elements in the bucket.
+
+In Java 8, to improve performance in the case of hash collisions, HashMaps dynamically transform a bucket into a balanced tree once it reaches a certain threshold 
+(TREEIFY_THRESHOLD, defaulting to 8). This transformation from a linked list to a tree reduces the worst-case time complexity of operations such as get, put, and remove from 
+from o(n) to o(logn)
+
+2. Tree Node Representation
+When a bucket is transformed into a tree, each entry in the bucket is stored in a TreeNode instead of a regular Node (used for linked list implementation). This TreeNode structure allows for efficient tree-based operations like balanced insertion, deletion, and traversal.
+
+Autoboxing is the process of converting a primitive type to its corresponding wrapper class automatically.
+
+public class AutoboxingExample {
+    public static void main(String[] args) {
+        // Autoboxing: converting int to Integer automatically
+        Integer intValue = 10; // Autoboxing int to Integer
+        Double doubleValue = 3.14; // Autoboxing double to Double
+
+        System.out.println("intValue: " + intValue); // Output: 10
+        System.out.println("doubleValue: " + doubleValue); // Output: 3.14
+    }
+}
+Unboxing is the process of converting a wrapper class object back to its corresponding primitive type automatically.
+
+public class UnboxingExample {
+    public static void main(String[] args) {
+        Integer intValue = 20; // Autoboxing int to Integer
+
+        // Unboxing: converting Integer to int automatically
+        int primitiveIntValue = intValue; // Unboxing Integer to int
+        double primitiveDoubleValue = intValue.doubleValue(); // Unboxing Integer to double
+
+        System.out.println("primitiveIntValue: " + primitiveIntValue); // Output: 20
+        System.out.println("primitiveDoubleValue: " + primitiveDoubleValue); // Output: 20.0
+    }
+}
+
+why wait notify and notify all are in object class
+
+The primary purpose of wait(), notify(), and notifyAll() is to facilitate inter-thread communication. 
+These methods are used to coordinate the activities of multiple threads, allowing them to cooperate by signaling each other
+Universal Availability: Since Object is the superclass of all classes, placing these methods in Object ensures that the functionality is available to all objects in Java.
+
+When a thread calls wait() on an object, it pauses and releases the lock on that object. It will wait until another thread sends a signal (notify() or notifyAll()) to wake it up.
+When a thread calls notify() on an object, it sends a signal to wake up one of the threads that are waiting on that object. Only one waiting thread is chosen (randomly) to wake up and resume work.
+When a thread calls notifyAll() on an object, it sends a signal to wake up all the threads that are waiting on that object. All waiting threads will wake up and compete to acquire the lock to resume work
+
+Metaspace:
+Metaspace is used to store metatdata of class:
+
+Class definitions
+Method metadata
+Static variables
+Internal JVM structures
+
+Metaspace is a memory area in the JVM that stores class metadata (i.e., information about class structure such as methods, fields, and other class-related data).
+Location: Unlike PermGen, which was part of the heap, Metaspace is allocated in native memory, which means it uses the system’s memory outside of the Java heap.
+Garbage Collection: Metaspace undergoes garbage collection like PermGen did, but the process is more efficient and less prone to OutOfMemoryError issues because 
+of its dynamic resizing capabilities.
+
+Can we override static method in java 
+No, you cannot override static methods in Java because static methods belong to the class, not to individual instances of the class.
+They are resolved at compile-time based on the type of reference variable and not at runtime based on the type of object
+
+class Parent {
+    static void staticMethod() {
+        System.out.println("Static method in Parent");
+    }
+}
+
+class Child extends Parent {
+    static void staticMethod() {
+        System.out.println("Static method in Child");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Parent.staticMethod();  // Outputs: Static method in Parent
+        Child.staticMethod();   // Outputs: Static method in Child
+        
+        Parent p = new Child();
+        p.staticMethod();       // Outputs: Static method in Parent
+    }
+}
+
+Concurrent Hash Map :
+Thread-safe means that ConcurrentHashMap can be safely accessed and modified by multiple threads concurrently without causing data corruption or inconsistency.
+
+Concurrency Control: ConcurrentHashMap achieves thread-safety through its internal structure and algorithms:
+
+It divides the data into segments (buckets) and locks each segment independently.
+This allows multiple threads to read and write to different segments of the map concurrently without blocking each other.
+Threads accessing different segments do not interfere with each other, ensuring safe concurrent access.
+Allows concurrent reads and writes without blocking each other
+ ConcurrentHashMap<String, Integer> map = new ConcurrentHashMap<>();
+Synchronized HashMap
+Concurrency: Uses a single lock to ensure that only one thread can access the map at a time, making it thread-safe but potentially slower under heavy concurrent access.
+ Map<String, Integer> map = Collections.synchronizedMap(new HashMap<>());
+Reads and writes are blocked by the single lock.
+Typically wrapped using Collections.synchronizedMap(new HashMap<>()).
+
+import java.util.concurrent.ConcurrentHashMap;
+
+public class Main {
+    public static void main(String[] args) {
+        ConcurrentHashMap<String, Integer> concurrentMap = new ConcurrentHashMap<>();
+        
+        concurrentMap.put("One", 1);
+        concurrentMap.put("Two", 2);
+        concurrentMap.put("Three", 3);
+        
+        System.out.println(concurrentMap); // Output: {One=1, Two=2, Three=3}
+    }
+}
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> synchronizedMap = Collections.synchronizedMap(new HashMap<>());
+        
+        synchronizedMap.put("One", 1);
+        synchronizedMap.put("Two", 2);
+        synchronizedMap.put("Three", 3);
+        
+        System.out.println(synchronizedMap); // Output: {One=1, Two=2, Three=3}
+    }
+}
+
+
+Definition: Fail-fast iterators immediately throw a ConcurrentModificationException if the collection is modified structurally while iterating over it.
+Fail-safe iterators do not throw ConcurrentModificationException even if the collection is modified structurally during iteration.Work on a cloned copy of the collection's data
+Modifications are usually performed on a separate copy of the data structure, allowing the iterator to continue iterating over the original data without interference.
+
+In the sequential stream example, each element is processed one after the other on a single thread, maintaining order.
+In the parallel stream example, the elements are processed concurrently across multiple threads, potentially resulting in a different order due to the nature of parallel execution.
+import java.util.Arrays;
+import java.util.List;
+
+public class StreamExample {
+    public static void main(String[] args) {
+        List<Integer> numbers = Arrays.asList(1, 2, 3, 4, 5);
+
+        // Sequential stream example
+        System.out.print("Sequential Stream: ");
+        numbers.stream()
+               .map(n -> n * 2)
+               .forEach(e -> System.out.print(e + " "));
+        System.out.println();
+
+        // Parallel stream example
+        System.out.print("Parallel Stream: ");
+        numbers.parallelStream()
+               .map(n -> n * 2)
+               .forEach(e -> System.out.print(e + " "));
+        System.out.println();
+    }
+}
+Sequential Stream: 2 4 6 8 10 
+Parallel Stream: 4 10 6 8 2 
+
+
+isFunctionalInterface annotation is mandatory for functional interface?
+Usage Adding @FunctionalInterface is optional but recommended for clarity.
+Benefits:
+Compile-time Check: If an interface annotated with @FunctionalInterface does not meet the criteria of having exactly one abstract method, the compiler will issue an error.
+Intent Clarity: Makes it clear to other developers that the interface is intended to be used as a functional interface, encouraging them to use lambda expressions or method references.
+
+
+Java 8 introduced default and static methods in interfaces to enhance the flexibility and utility of interfaces in the Java programming language. Here are the primary reasons for their introduction:
+
+1. Backward Compatibility
+Prior to Java 8, interfaces could only declare abstract methods (methods without a body). This limitation made it challenging to evolve interfaces without breaking existing implementations in classes that implemented those interfaces. By introducing default and static methods:
+
+Default Methods: Provide a way to add new methods to interfaces without forcing existing implementing classes to provide an implementation. Existing classes can inherit the default implementation and optionally override it.
+
+Static Methods: Allow interfaces to define utility methods that can be called directly on the interface itself, without needing an instance of a class that implements the interface.
+
+use of wrapper class :
+Wrapper classes in Java provide a way to treat primitive data types as objects. 
+Collections can only use Wrapper classes
+Primitive types cannot be null, whereas wrapper classes can be null. This is useful in situations where you need to represent the absence of a value
+Wrapper classes provide useful methods for converting between primitive types and strings (parseInt, parseDouble, etc.), comparing values (compareTo), 
+converting to different bases (toBinaryString, toHexString, etc.), and more.
+
+HeapMemory vs stack
+
+Heap memory is used for dynamic memory allocation. Objects and arrays in Java are allocated on the heap.
+Objects on the heap exist for the duration of the program execution or until they are no longer referenced and are garbage collected.
+Objects like String, ArrayList, custom classes, etc., are allocated on the heap.
+
+Local variables and method parameters are also stored on the stack.references to objects in the stack.
+Memory allocated on the stack is automatically reclaimed when the method execution completes (i.e., when the method returns).
+Heap memory is shared among threads, while each thread has its own stack memory.
+
+
+In Java, class loaders are responsible for loading Java classes into the Java Virtual Machine (JVM) at runtime
+Bootstrap Class Loader (Primordial Class Loader)
+Responsibility: Responsible for loading core Java classes provided by the JVM itself.
+Implementation: Implemented in native code (C/C++) as part of the JVM.
+Scope: Loads classes from the rt.jar (runtime jar) and other core libraries defined by the JVM implementation.
+Hierarchy: This is the parent of all other class loaders in Java.
+Example: Loading classes like java.lang.Object or java.util.ArrayList.
+
+Extension Class Loader:
+Loads classes from the standard extensions directory (jre/lib/ext).
+Imagine you have a Java application that needs to use additional libraries like JDBC drivers or security extensions. 
+The Extension Class Loader loads classes from JAR files located in jre/lib/ext.
+
+System Class Loader (Application Class Loader):
+Loads classes from the application classpath
+Example  Suppose you have a Java application named MyApp, and its classes are packaged into a JAR file named MyApp.jar. 
+When you run java -cp MyApp.jar com.example.Main, the System Class Loader loads classes from MyApp.jar and any other directories or JAR files listed in the classpath (-cp).
+
+Custom Class Loader
+A Custom Class Loader is used to load classes dynamically at runtime from sources other than the default classpath. It provides flexibility to load classes from custom locations 
+such as network, database, or any non-standard file system
+
+
+what happens if you call start method 2 times in single call in thread
+In Java, if you call the start() method on a Thread object more than once, it will result in an IllegalThreadStateException. This exception indicates that the thread is not in an appropriate state to perform the requested operation.
+
+Explanation:
+Thread States:
+
+A Thread in Java can be in several states, such as:
+New: When the thread is instantiated but not yet started.
+Runnable: When the thread is ready to run and waiting for CPU time.
+Blocked: When the thread is waiting for a monitor lock.
+Waiting: When the thread is waiting indefinitely for another thread to perform a particular action.
+Timed Waiting: When the thread is waiting for another thread to perform an action for up to a specified waiting time.
+Terminated: When the thread has finished execution.
+IllegalThreadStateException:
+
+This exception is thrown when you attempt to start a thread that has already been started or has already completed its execution (TERMINATED state).
+It indicates an illegal state transition for the thread.
+
+public class IllegalThreadStateExample {
+    public static void main(String[] args) {
+        Thread thread = new Thread(() -> {
+            System.out.println("Thread is running");
+        });
+
+        thread.start(); // First call to start()
+
+        // Calling start() again on the same thread object
+        thread.start(); // Second call to start(), will throw IllegalThreadStateException
+    }
+}
+
+public class IllegalThreadStateExample {
+    public static void main(String[] args) {
+        Thread thread = new Thread(() -> {
+            System.out.println("Thread is running");
+        });
+
+        thread.start(); // First call to start()
+
+        try {
+            Thread.sleep(100); // Introducing a sleep
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        // Calling start() again on the same thread object
+        thread.start(); // Second call to start(), will throw IllegalThreadStateException
+		//Attempts to start the thread again. This will still throw IllegalThreadStateException because the thread has already been started once and has either completed its execution or is currently executing.
+    }
+}
+//Introduces a 100 milliseconds pause in the main thread's execution. This sleep does not affect the state or behavior of the thread object itself.
+// if you define Thread.sleep inside  the thread then it is for child thread
+Thread thread = new Thread(() -> {
+Thread.sleep(100); 
+System.out.println("Thread is running");
+        });
+		
+		
+How to remove tomcat and add external server
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+    <!-- Exclude embedded Tomcat -->
+    <exclusions>
+        <exclusion>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+        </exclusion>
+    </exclusions>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-jetty</artifactId>
+</dependency>
+
+
+suppose if 10 users called access a controller class method at a time how many instances will create 
+y default, Spring controllers are singleton scoped. This means that Spring container creates only one instance of the controller class per application context (usually per Servlet context in a web application). Regardless of how many users access the controller method concurrently, there will be only one instance of the controller.
+
+Instance Management: All requests (from all users) are handled by the same controller instance.
+Thread Safety: Spring ensures thread safety by handling requests in a thread-safe manner, typically using method-level synchronization or other concurrency mechanisms.
+2. Request Scope:
+If you explicitly configure a controller class with request scope (@Scope("request")), Spring creates a new instance of the controller for each HTTP request. This means that for every request, Spring will instantiate a new controller object to handle that specific request.
+
+Instance Management: Each user request gets its own instance of the controller.
+Concurrency: Instances are independent of each other, ensuring no conflicts between requests.
+Conclusion:
+In the scenario where 10 users concurrently access a singleton-scoped controller method in Spring Boot:
+
+Singleton Scope: Only one instance of the controller class will be created and used for all 10 users.
+Request Scope: If explicitly configured, Spring will create 10 separate instances of the controller (one for each user request).
+
+@Compoent can be use in place of @Repository and vice versa
+@Service can we use @Component  instead of service
+Technically, @Component can be used in place of @Service, but it's considered a best practice to use @Service for service-layer components.
+You can use @Component in place of @Repository for DAO classes. Spring treats them similarly in terms of component scanning and bean management.
+
+
+@RequestParam vs @PathVariable
+RequestParam:
+It is used to retrieve parameters from the query string in the URL, typically after ? and separated by &.
+Example: /api/users?name=John&age=30
+@RequestParam supports optional parameters with required = false.
+
+@GetMapping("/users")
+public String getUserByNameAndAge(@RequestParam(required = false)  String name, @RequestParam int age) {
+    // Method logic using name and age parameters
+    return "User details for " + name + " with age " + age;
+}
+
+
+It is used to retrieve values from the URI template, which is part of the URL path.
+Example: /api/users/{id}--->/api/users/1
+@GetMapping("/users/{id}")
+public String getUserById(@PathVariable Long id) {
+    // Method logic using id parameter
+    return "User details for ID " + id;
+}
+@PathVariable expects values to be present in the URI path and does not support optional values directly (you can use default values in the method signature).
+@GetMapping("/users/{id}")
+public String getUserById(@PathVariable(required = false) Long id) {
+    if (id == null) {
+        id = 1L; // Default ID if not provided in the URL
+    }
+    // Method logic using id parameter
+    return "User details for ID " + id;
+}
+
+
+how any modules are available in spring
+
+1)Core Container: Provides essential features like Dependency Injection (DI) and Inversion of Control (IoC).
+2)Data Access/Integration: Supports database operations and integration with other data sources.
+
+spring-jdbc: JDBC support.
+spring-tx: Transaction management.
+spring-orm: Object Relational Mapping (ORM) support (e.g., Hibernate integration).
+spring-data: Provides consistent data access mechanisms across different data sources.
+
+3)Web: Facilitates web development with features like MVC, WebSocket, and RESTful services.
+
+spring-web: Core web functionalities.
+spring-webmvc: Spring MVC framework.
+spring-websocket: WebSocket support.
+spring-webflux: Reactive web framework for handling concurrency and high load.
+
+
+How to read property file values in spring Boot
+app.name=My Spring Boot App
+app.version=1.0.0
+app.description=This is a Spring Boot application
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class MyAppProperties {
+
+    @Value("${app.name}")
+    private String appName;
+
+    @Value("${app.version}")
+    private String appVersion;
+
+    @Value("${app.description}")
+    private String appDescription;
+
+    // Getters and setters (if needed)
+
+    public void displayProperties() {
+        System.out.println("Application Name: " + appName);
+        System.out.println("Application Version: " + appVersion);
+        System.out.println("Application Description: " + appDescription);
+    }
+}
+
+Or 
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+@Component
+@ConfigurationProperties(prefix = "app")
+public class AppProperties {
+
+    private String name;
+    private String version;
+    private String description;
+
+    // Getters and setters
+
+    public void displayProperties() {
+        System.out.println("Application Name: " + name);
+        System.out.println("Application Version: " + version);
+        System.out.println("Application Description: " + description);
+    }
+}
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component
+public class MyApp {
+
+    @Autowired
+    private AppProperties appProperties;
+
+    public void displayAppDetails() {
+        appProperties.displayProperties();
+    }
+}
+
+3)Using Environment Interface:The Environment interface in Spring provides methods to retrieve properties from various sources, including properties files (application.properties by default), environment variables, command-line arguments, and system properties.
+
+@Autowired: The @Autowired annotation injects an instance of Environment into the env field of the MyApp class. This allows you to access properties programmatically.
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+@Component
+public class MyApp {
+
+    @Autowired
+    private Environment env;
+
+    public void displayAppDetails() {
+        String appName = env.getProperty("app.name");
+        String appVersion = env.getProperty("app.version");
+        String appDescription = env.getProperty("app.description");
+
+        System.out.println("Application Name: " + appName);
+        System.out.println("Application Version: " + appVersion);
+        System.out.println("Application Description: " + appDescription);
+    }
+}
+
+
+what will happen when you are accessing a property file values and if property key and value is not presnt 
+Use default values in annotations (@Value("${property.key:defaultValue}")), env.getProperty() method (env.getProperty("property.key", "defaultValue")), or directly in your POJOs.
+appName uses a default value (Default App) if app.name is not found in application.properties.
+appVersion specifies "1.0" as a default value if app.version is missing.
+appDescription is required, and its absence will result in an IllegalArgumentException during application context initialization.
+
+Logging in spring Boot:
+Using SLF4J with Logback
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-logging</artifactId>
+</dependency>
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class MyController {
+
+    private static final Logger logger = LoggerFactory.getLogger(MyController.class);
+
+    @GetMapping("/hello")
+    public String hello() {
+        logger.info("Handling hello request");
+        return "Hello, World!";
+    }
+}
+Customizing Log Configuration
+You can customize the logging configuration by creating a logback-spring.xml file in the src/main/resources directory.
+<configuration>
+    <property name="LOG_PATH" value="logs"/>
+    <property name="LOG_FILE" value="${LOG_PATH}/myapp.log"/>
+
+    <!-- Console Appender -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File Appender -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>${LOG_FILE}</file>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Root Logger Configuration -->
+    <root level="info">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>
+logging.level.root=info
+logging.level.org.springframework.web=debug
+logging.level.com.mycompany.myapp=trace
+
+
+getForObject
+Purpose: Fetches the data directly and maps it to a specified class.
+Return Type: Returns the body of the response directly as an object of the specified type.
+Usage: Use when you are interested only in the response body and not in the response headers or status code.
+Example:
+java
+Copy code
+RestTemplate restTemplate = new RestTemplate();
+String url = "https://api.example.com/resource";
+
+// Fetches the response and maps it to the specified class
+MyResponseObject responseObject = restTemplate.getForObject(url, MyResponseObject.class);
+System.out.println(responseObject);
+getForEntity
+Purpose: Fetches the data and provides access to the entire HTTP response.
+Return Type: Returns a ResponseEntity object, which includes the response body, status code, and headers.
+Usage: Use when you need to access the status code or headers along with the response body.
+Example:
+java
+Copy code
+RestTemplate restTemplate = new RestTemplate();
+String url = "https://api.example.com/resource";
+
+// Fetches the response and provides access to the entire HTTP response
+ResponseEntity<MyResponseObject> responseEntity = restTemplate.getForEntity(url, MyResponseObject.class);
+MyResponseObject responseObject = responseEntity.getBody();
+HttpStatus statusCode = responseEntity.getStatusCode();
+HttpHeaders headers = responseEntity.getHeaders();
+
+System.out.println("Response Body: " + responseObject);
+System.out.println("Status Code: " + statusCode);
+System.out.println("Headers: " + headers);
+exchange
+Purpose: Offers the most flexible way to make HTTP requests, allowing full control over the HTTP method, headers, request body, URI, and response handling.
+Return Type: Returns a ResponseEntity object.
+Usage: Use when you need to customize the request or when you need to use HTTP methods other than GET (such as POST, PUT, DELETE, etc.).
+Example:
+java
+Copy code
+RestTemplate restTemplate = new RestTemplate();
+String url = "https://api.example.com/resource";
+
+// Create HTTP headers
+HttpHeaders headers = new HttpHeaders();
+headers.set("Authorization", "Bearer your_token");
+
+// Create the HTTP entity with headers
+HttpEntity<String> entity = new HttpEntity<>(headers);
+
+// Perform the exchange with a specified HTTP method (GET in this case)
+ResponseEntity<MyResponseObject> responseEntity = restTemplate.exchange(url, HttpMethod.GET, entity, MyResponseObject.class);
+MyResponseObject responseObject = responseEntity.getBody();
+HttpStatus statusCode = responseEntity.getStatusCode();
+HttpHeaders responseHeaders = responseEntity.getHeaders();
+
+System.out.println("Response Body: " + responseObject);
+System.out.println("Status Code: " + statusCode);
+System.out.println("Headers: " + responseHeaders);
+
+Feign: is a declarative HTTP client developed by Netflix. It simplifies making HTTP API calls by using Java interfaces. Best for microservices communication.Works well with Spring Cloud for service discovery, load balancing, and circuit breaking.
+RestTemplate :A tool for making HTTP requests in a straightforward, traditional way.
+Good for simple, blocking HTTP calls where you wait for the response before moving on. It's easy to use but not ideal for modern, high-performance apps.
+WebClient: A more modern and flexible tool for making HTTP requests. It supports both blocking and non-blocking (asynchronous) calls.
+Ideal for applications that need to handle many requests simultaneously or where performance is crucial. It’s perfect for reactive programming.
+
+
+Mono Vs Flux
+What it is: Mono represents a single, potentially empty, asynchronous value. It's used when you expect zero or one item.
+Use Case: Use Mono when your operation returns a single item or completes without any item.
+Example: A REST API call that fetches a single user by ID.
+import reactor.core.publisher.Mono;
+
+public Mono<User> getUserById(String id) {
+    return Mono.just(new User(id, "John Doe"));
+}
+
+What it is: Flux represents a sequence of zero or more asynchronous values. It’s used when you expect multiple items.
+Use Case: Use Flux when your operation returns a stream of items.
+Example: A REST API call that fetches a list of users
+import reactor.core.publisher.Flux;
+
+public Flux<User> getAllUsers() {
+    return Flux.just(
+        new User("1", "John Doe"),
+        new User("2", "Jane Smith"),
+        new User("3", "Bob Brown")
+    );
+}
+
+
+Spring MVC (Synchronous)
+How it works:
+
+Thread Per Request: Imagine you have a team of workers (threads) in an office. Each worker can handle one task (HTTP request) at a time.
+Blocking: When a worker gets a task that involves waiting (like a phone call that takes 5 minutes), that worker can't do anything else until the call is finished.
+Example Scenario:
+
+You have 10 workers.
+You get 5 phone calls at the same time. Each call takes 5 minutes.
+Each of the 5 calls is given to a separate worker.
+During these 5 minutes, those 5 workers can't do anything else.
+If another phone call comes in during these 5 minutes, it has to wait because all workers are busy.
+Key Point: If all workers are busy and more calls come in, those additional calls have to wait.
+
+Spring WebFlux (Asynchronous)
+How it works:
+
+Event Loop Model: Imagine you have a smaller team of super-efficient workers (threads). These workers can start a task and then move on to other tasks while waiting for the first task to finish.
+Non-Blocking: When a worker gets a task that involves waiting (like sending an email that takes 5 minutes to get a response), the worker can move on to another task during the waiting period.
+Example Scenario:
+
+You have 2 super-efficient workers.
+You get 5 tasks at the same time. Each task takes 5 minutes to complete.
+The first worker starts the first task and, while waiting, can pick up the second task, and so on.
+These workers can handle multiple tasks in a non-blocking way, without being tied up by any single task.
+Key Point: Even with a small team, these workers can handle many more tasks efficiently because they aren't blocked by any single task.
+
+Comparing the Two
+Spring MVC:
+
+Thread per request: Each request is handled by one worker.
+Blocking: The worker is busy until the task is fully completed.
+Example: Traditional office workers handling one phone call at a time.
+Spring WebFlux:
+
+Event loop model: A few workers handle many tasks by switching between them efficiently.
+Non-blocking: Workers aren't stuck waiting; they move on to other tasks.
+Example: Super-efficient workers who can handle multiple tasks by not getting stuck waiting.
+Which One to Use?
+Use Spring MVC: If your application handles a reasonable number of requests and you prefer simpler, straightforward processing.
+Use Spring WebFlux: If your application needs to handle a high number of concurrent requests efficiently, like in real-time applications or microservices.
+
+
+In simple terms in spring boot withour reactive thread1 takes incoming request1 it need 30 mins to complete so it will not take request 2
+but in reactive it will take next  request2 even though it is waiting for 1st request to finish..when 1st request complete it gives an event so  it is like subscriber it will emit an event
+
+There are 4 main intrefaces::
+Publisher:Represents a source that emits a sequence of items (of type T) asynchronously to Subscribers.
+Publishers implement the org.reactivestreams.Publisher interface.
+package org.reactivestreams;
+
+public interface Publisher<T> {
+    void subscribe(Subscriber<? super T> subscriber);
+}
+
+Subscriber<T>:Consumes items (of type T) emitted by a Publisher.
+Subscribers implement the org.reactivestreams.Subscriber interface.
+package org.reactivestreams;
+
+public interface Subscriber<T> {
+    void onSubscribe(Subscription subscription);
+    void onNext(T item);
+    void onError(Throwable throwable);
+    void onComplete();
+}
+Subscription:Request data from Publisher or cancel a request 
+package org.reactivestreams;
+
+public interface Subscription {
+    void request(long n);
+    void cancel();
+}
+Processor<T, R>:Acts as both a Subscriber and a Publisher, transforming or processing items (of type T) into items of a different type (of type R)
+package org.reactivestreams;
+
+public interface Processor<T, R> extends Subscriber<T>, Publisher<R> {
+}
+
+
+Add Spring Boot starter web flux
+
+PUT Method: If you send a PUT request to update an employee's information with a new name, you would provide the complete employee object including the updated name. 
+This replaces the existing employee data with the new data sent in the request. 
+The operation is idempotent, meaning repeated calls with the same data will result in the same state (no unintended side effects).
+{
+  "id": 1,
+  "name": "John Doe",
+  "age": 30,
+  "department": "IT"
+}
+
+
+PATCH : f you send a PATCH request to update an employee's name, you would typically provide a JSON payload with just the name field and the new value. 
+The server applies this change to the existing employee resource without affecting other fields.
+PATCH /employees/1---URL
+Content-Type: application/json
+
+{
+  "name": "Jane Smith"
+}
+401 Unauthorized:Indicates that the request requires authentication. It's used when the server does not accept the credentials provided, or the credentials are missing.
+403 Forbidden:Authentication success but not authorized to access the specic page 
+200 OK:  Indicates that the request was successful and the server has fulfilled the client's request.
+203 Non-Authoritative Information:Clients receiving a 203 response should understand that while the data provided is valid for their purposes, it may not reflect the most up-to-date or authoritative version available. Clients may decide whether to accept the non-authoritative information based on their specific needs and requirements.
+201 Created:The request has been fulfilled, and a new resource has been created as a result of the request. The new resource is typically returned in the response body.It is often used in POST requests to indicate successful creation of a resource.
+204 No Content: The server has successfully processed the request and is not returning any content. It is typically used for successful DELETE operations.
+400 Bad Request:The server cannot or will not process the request due to an apparent client error (e.g., malformed request syntax, invalid parameters
+
+@Priority is an annotation in Java that helps specify the priority or order in which components should be processed.
+import javax.annotation.Priority;
+import org.springframework.stereotype.Component;
+
+// Task interface
+public interface Task {
+    void execute();
+}
+
+// Low priority task
+@Component
+@Priority(3)
+public class LowPriorityTask implements Task {
+    @Override
+    public void execute() {
+        System.out.println("Executing low priority task...");
+    }
+}
+
+// Medium priority task
+@Component
+@Priority(2)
+public class MediumPriorityTask implements Task {
+    @Override
+    public void execute() {
+        System.out.println("Executing medium priority task...");
+    }
+}
+
+// High priority task
+@Component
+@Priority(1)
+public class HighPriorityTask implements Task {
+    @Override
+    public void execute() {
+        System.out.println("Executing high priority task...");
+    }
+}
+
+FACADE DESIGN PATTERN :Use the Facade pattern when you want to provide a simple interface to a complex subsystem or set of interfaces.the Facade design pattern is like using a remote control to operate a complex system of devices. 
+Here’s how it works:
+Example: Home Theater System
+Imagine you have a home theater system with various components:
+
+Components:
+
+DVD Player: Plays DVDs.
+Projector: Projects the video onto a screen.
+Sound System: Provides audio output.
+Without Facade:
+
+To watch a movie, you'd need to:
+Turn on the DVD Player.
+Turn on the Projector and set it up.
+Turn on the Sound System and adjust the volume.
+Manage each device separately, which can be cumbersome.
+With Facade:
+
+Facade: Introduces a simplified remote control:
+HomeTheaterFacade: Provides methods like watchMovie()
+class DVDPlayer {
+    void on() { System.out.println("DVD Player is on"); }
+    void play(String movie) { System.out.println("Playing " + movie); }
+}
+
+class Projector {
+    void on() { System.out.println("Projector is on"); }
+    void setInput(DVDPlayer dvdPlayer) { System.out.println("Setting DVD player input"); }
+}
+
+class SoundSystem {
+    void on() { System.out.println("Sound System is on"); }
+    void setVolume(int volume) { System.out.println("Volume set to " + volume); }
+}
+
+class HomeTheaterFacade {
+    private DVDPlayer dvdPlayer;
+    private Projector projector;
+    private SoundSystem soundSystem;
+
+    public HomeTheaterFacade(DVDPlayer dvdPlayer, Projector projector, SoundSystem soundSystem) {
+        this.dvdPlayer = dvdPlayer;
+        this.projector = projector;
+        this.soundSystem = soundSystem;
+    }
+
+    public void watchMovie(String movie) {
+        dvdPlayer.on();
+        projector.on();
+        projector.setInput(dvdPlayer);
+        soundSystem.on();
+        soundSystem.setVolume(10); // Default volume
+        dvdPlayer.play(movie);
+    }
+}
+
+public class Client {
+    public static void main(String[] args) {
+        DVDPlayer dvdPlayer = new DVDPlayer();
+        Projector projector = new Projector();
+        SoundSystem soundSystem = new SoundSystem();
+
+        HomeTheaterFacade homeTheater = new HomeTheaterFacade(dvdPlayer, projector, soundSystem);
+        homeTheater.watchMovie("Avatar");
+    }
+}
+
+Examples of Method References:
+1:Reference to a Static Method
+import java.util.function.Consumer;
+
+public class Main {
+    public static void main(String[] args) {
+        Consumer<String> printer = Main::printMessage;
+        printer.accept("Hello, World!");
+    }
+
+    public static void printMessage(String message) {
+        System.out.println(message);
+    }
+}
+2. Reference to an Instance Method of a Particular Object
+import java.util.function.Supplier;
+
+public class Main {
+    public static void main(String[] args) {
+        Main main = new Main();
+        Supplier<String> supplier = main::getMessage;
+        System.out.println(supplier.get());
+    }
+
+    public String getMessage() {
+        return "Hello from instance method!";
+    }
+}
+ Reference to an Instance Method of an Arbitrary Object of a Particular Type
+ import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> names = Arrays.asList("Alice", "Bob", "Charlie");
+        names.forEach(String::toUpperCase);
+    }
+}
+
+RefreshScope:
+When an application is running, its configuration can change without requiring a restart. 
+Spring Boot provides mechanisms to detect these changes and update the affected beans or components.
+
+initial Configuration: Initially, your application.properties or application.yml file might have app.greeting set to hello.
+
+Spring Boot Startup: When your Spring Boot application starts up, it reads this configuration value (hello) and injects it into the greeting field of your MyController bean.
+
+Using @RefreshScope: By annotating your MyController class with @RefreshScope, you're telling Spring Boot to monitor this bean for changes in its scoped properties (@Value annotated fields).
+
+Dynamic Updates: If you change the value of app.greeting from hello to hi in your configuration file while the application is running, Spring Boot can detect this change.
+
+Refreshing the Bean: To apply this change, you would typically send a POST request to the /actuator/refresh endpoint of your Spring Boot application. This triggers Spring Boot to re-read the configuration properties and update any beans annotated with @RefreshScope.
+
+Result: After triggering the refresh, when you access the /greeting endpoint of your application (GET /greeting), it will return the latest value of app.greeting, which is now hi.@RestController
+@RefreshScope
+public class MyController {
+
+    @Value("${app.greeting}")
+    private String greeting;
+
+    @GetMapping("/greeting")
+    public String getGreeting() {
+        return greeting;
+    }
+}
+
+@WebMvcTest:Used for testing Spring MVC controllers in isolation. Narrower scope that loads only the components relevant to Spring MVC, such as controllers, advice, converters, and validators
+Does not load the complete application context, so other beans like repositories, services, and components need to be mocked or stubbed.
+Generally faster to execute because it loads a smaller subset of the application context.
+
+@SpringBootTest:Used for integration testing to load the complete application context.Loads the complete Spring application context, including all beans and configurations
+Slower to execute compared to @WebMvcTest because it initializes the entire application context.
+
+@Mock:A "mock" is a fake object that simulates the behavior of a real object in controlled ways.
+@Mock is an annotation from Mockito, a popular Java mocking framework.
+@InjectMocks:When you annotate a field with @InjectMocks, Mockito tries to inject mock objects (created with @Mock) into the class instance.
+It's used to automatically inject mocked dependencies into the class you want to test.
+
+@Mock
+EmployeeRepository employeeRepository;
+
+@InjectMock
+EmployeeService employeeService;
+@InjectMock is equivalent to below Line
+EmployeeService e = new EmployeeService(employeeRepository);
+
+Framework:
+@Mock is from Mockito, used for creating standalone mock objects.
+@MockBean is from Spring Boot, used for mocking Spring beans in integration tests.
+Integration:
+@Mock is used in unit tests to mock dependencies outside of the Spring context.
+@MockBean is used in integration tests to mock Spring beans managed by the Spring context.
+Lifecycle:
+@Mock objects are managed by Mockito and need to be initialized (e.g., with MockitoAnnotations.openMocks(this);) before use.
+@MockBean objects are managed by Spring Boot and are automatically injected into the Spring context.
+
+Microservice:A microservice is a small, independent service that performs a specific function within a larger application architecture.
+Scalability:You can scale individual parts of the application separately, making it more efficient
+Flexibility:Different parts of the application can use different technologies and programming languages.
+Fault Isolation:If one part fails, the rest of the application can still work.
+Faster Development:Small teams can work on different parts simultaneously, speeding up development.
+Easier Updates:you can update one part without affecting the whole application.
+Disadvantages:
+Complexity:Managing many small parts is harder than managing one big application.
+Communication Overhead:The different parts need to communicate over a network, which can slow things down.
+Data Management:Keeping data consistent across multiple parts can be difficult.
+Operational Overhead:More parts mean more effort to deploy, monitor, and maintain.
+Monolithic Applications
+Advantages:
+
+Simplicity:Everything is in one place, making it easier to manage and understand.
+Performance:No network calls between parts, so it can be faster.
+Easier Development:Easier to set up and start developing since you only deal with one codebase.
+Simpler Testing:Testing the whole application can be straightforward as it's all in one piece.
+Disadvantages:
+Scalability:Hard to scale individual parts; you have to scale the whole application.
+Flexibility:Limited to using the same technology stack for the whole application.
+Fault Impact:A bug in one part can bring down the entire application.Slower Development:
+Large codebase can slow down development and deployment.
+
+An API Gateway is a server that acts as a single entry point for all client requests to a group of microservices. It receives incoming API calls, routes them to the 
+appropriate backend services, and returns the response to the client. It also handles common tasks such as authentication,
+ rate limiting, and logging, making it easier to manage and secure the microservices.
+ 
+ Controls the number of requests a client can make in a given period to prevent abuse.
+ Distributes incoming requests across multiple instances of a service to ensure even load distribution.
+ 
+ spring.cloud.gateway.routes[0].id = USER-SERVICE
+spring.cloud.gateway.routes[0].uri = lb://USER-SERVICE 
+spring.cloud.gateway.routes[0].predicates[0] = Path=/users/**    
+# example lb://USER-SERVICE/users/**then anything
+spring.cloud.gateway.routes[1].id = HOTEL-SERVICE
+spring.cloud.gateway.routes[1].uri =  lb://HOTEL-SERVICE  
+spring.cloud.gateway.routes[1].predicates[0] = Path=/hotels/**,/staffs/**
+spring.cloud.gateway.routes[2].id = RATING-SERVICE
+spring.cloud.gateway.routes[2].uri = lb://RATING-SERVICE                              
+#spring.cloud.gateway.routes[2].uri=http://localhost:8082 Replace with the URL of your microservice 3
+spring.cloud.gateway.routes[2].predicates[0] = Path=/ratings/**
+
+Eureka server eureka client api gateway how they work togther
+Eureka Server:
+Microservices register themselves with the Eureka Server.
+It provides a list of available instances for each service to the Eureka Clients.
+Eureka Client:
+Registers the service with the Eureka Server.
+Discovers other services registered with Eureka Server.
+Keeps an updated list of available instances for each service.
+API Gateway:
+Uses Eureka to discover available instances of microservices.
+Routes client requests to these instances and performs load balancing.
+
+Load Balancing :Load balancing is the process of distributing incoming network traffic across multiple servers or service instances to ensure no single server becomes overwhelmed. 
+This helps improve application performance, reliability, and availability.Server-Side Load Balancing using Eureka ServerClient-Side Load Balancing using Eureka Client (Netflix Ribbon)
+
+CongfigServer:A Config Server in a microservices architecture is a centralized server that stores and serves configuration information to client applications. 
+It allows you to externalize configuration from your codebase, making it easier to manage and update configuration across multiple instances or services.
+
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-config-server</artifactId>
+</dependency>
+ spring-cloud-starter-config---for clinet
+ 
+ Eureka Server:A Service Registry is essentially a database of available services in a distributed system. It allows each microservice to register itself with the registry when it starts up 
+ and provides a mechanism for other microservices to discover and communicate with those registered services.
+ 
+ <dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+		</dependency>
+eureka.client.fetch-registry=true
+eureka.client.register-with-eureka=true
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka
+eureka.instance.prefer-ip-address=true
+
+Setting fetch-registry=true means you want your microservice to automatically get the latest directory of all
+other services from the central office (Eureka Server) so it knows where to find them.
+Register with Eureka: This setting determines whether the Eureka Client should register itself with the Eureka Server upon startup.
+
+<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
+		</dependency>
+
+Fault tolerant In Spring Boot:Fault tolerant is a ability of system to continue to wrok even if one component fails.
+
+ <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot2</artifactId>
+        </dependency>
+we have circuit breaker
+we have retry 
+resilience4j.circuitbreaker.instances.ratingHotelBreaker---ratingHotelBreaker name of the method where circuit breaker have been configured
+failureRateThreshold: 50: For example, setting it to 50% means that if more than half of the recent calls fail, the circuit breaker will open.
+minimumNumberOfCalls: 5:For instance, if set to 5, the circuit breaker will only consider opening after at least 5 calls have been made.
+waitDurationInOpenState: 6s:In this example, the circuit breaker stays open for 6 seconds (6s) before attempting to test if the service has recovered in the "half-open" state.
+automaticTransitionFromOpenToHalfOpenEnabled: true:After the circuit breaker opens due to a high failure rate, it remains in the "open" state for a defined period (waitDurationInOpenState). When this period expires, the circuit breaker transitions to the "half-open" state automatically 
+permittedNumberOfCallsInHalfOpenState: 3:This setting (3 in this case) limits the number of calls that are allowed during this testing phase.
+slidingWindowSize: 10:If slidingWindowSize is set to 10, it means the window tracks the outcomes of the last 10 calls made to a service. As new calls are made, the oldest call drops out of the window, and the newest call enters it. This sliding mechanism allows the monitoring system to always focus
+ on the most recent set of calls to analyze performance metrics like success rates or failure rates.
+ slidingWindowType: COUNT_BASED it can be time based as well:his setting specifies how the sliding window tracks calls. COUNT_BASED indicates that the window size is based on a fixed count of calls (slidingWindowSize). Other options, such as TIME_BASED, track calls over a fixed time interval.
+ 
+ Retry: If a service is down you can go with circuitbreaker if service slow you go with retry These are temporary issues that might resolve themselves if tried again after a short period. 
+ Common examples include network timeouts or temporary unavailability of a service.
+ resilience4j.retry.instances.ratingHotelService.max-attempts=3 ---try 3 attempts after 5 sec each if fails send a fallsback response
+resilience4j.retry.instances.ratingHotelService.wait-duration=5s
+
+RateLimiter:This functionality allows limiting access to some service.Rate limiter makes service highly available by limiting the number of calls we would process in specific windows
+ this is mainly used for security(DOS ATTACK - SENDING A LOT OF REQUEST LIKE LAKH OF REQUEST/SECOND SO WE USE RATE LIMITER IT WILL LIMIT THE NUMBER OF CALLS PER REQUEST) and performance
+ WE CAN DO IN 3 WAYS REQUEST PER SECOND HOW MANY REQUEST PER SECOND,,, REQUEST PER MINUTE - HOW MANY REQUEST PER MINUTE,,,, |||LY REQUEST PER HOUR
+}
+limit-refresh-period=4s----> every 4s fresh count will start
+limit-for-period=2----in above 4s only 2 request are allwed
+timeout-duration=2s
+Every 4 seconds (limit-refresh-period=4s), the gatekeeper resets their count.
+Within each 4-second window, the gatekeeper allows only 2 requests (limit-for-period=2) to go through.
+If a request arrives when the limit has already been reached, it will wait for up to 2 seconds (timeout-duration=2s). If the gatekeeper doesn't let it through within those 2 seconds, the request will fail or be handled by a fallback mechanism.
+
+
+jwt-stateless authentication user state is not saved in memory...it is tolen based..before this user was giving un n pw for every request.
+First time he need to send harcoded un and pw alsong with the request when request come to server side application now server will return an encrypted string known as JSON token
+JSON token contain un and pw in encrypted format,going forward if client want to access any api he no need to pass the un n pw for each n every request he can directly play with token
+which he recived the token from first api call...json token contain 3 parts header it specify  what algorithm we use and type of algo alg:HS256 and type OF token is JWT 
+{
+  "alg": "HS256",
+  "typ": "JWT"
+}
+
+2nd is payload:sub (subject): Identifier for the user.name: Name of the user.exp (expiration): When the token expires. 
+{
+  "sub": "1234567890",
+  "name": "John Doe",
+  "exp": 1514567
+}
+3rd verify signature: whatever header n payload you passed that will be converted to base 64 url encoder
+after all three steps you get valid json token.    json token looks like -
+{Header}.{Payload}.{Signature}
+
+
+we need to add <groupId>io.jsonwebtoken and artifactid jjwt
+
+1)Client Makes a Request
+You, as the client, make an HTTP request to a protected endpoint in your Spring Boot application. For example, you want to access /api/data.
+
+2)Request Interception by Spring Security Filters :
+a)Extract the Authorization Header:The method first looks at the HTTP request to find the "Authorization" header.
+This header should contain your JWT prefixed with the word "Bearer".
+b)If the "Authorization" header is present and starts with "Bearer ", it extracts the JWT from the header.
+c)Extract Username from JWT.
+d)The method checks if the user is already authenticated by looking at the SecurityContextHolder.If the SecurityContextHolder already contains authentication information, it means the user is already authenticated and doesn't need to be processed again.
+e)The token is validated using JwtUtil.validateToken. This ensures the token hasn't expired and is correctly signed.
+If the token is valid, it confirms that the user is who they say they are.
+f)If the token is valid and the user isn't already authenticated, the method sets up the authentication.
+It creates an authentication object (e.g., UsernamePasswordAuthenticationToken) with the user's details and roles.
+
+3)The SecurityConfig class in a Spring Boot application plays a crucial role in configuring the security settings for the application. Its primary function is to set up how security is handled, which includes specifying which endpoints are secured, how requests should be authenticated, and managing security filters. Here's a breakdown of what the SecurityConfig class does in simple terms:
+
+package com.example.demo.util;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.stereotype.Component;
+
+import java.util.Date;
+
+@Component
+public class JwtUtil {
+
+    private final String SECRET_KEY = "secret";
+
+    public String generateToken(String username) {
+        return Jwts.builder()
+                .setSubject(username)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) // 10 hours
+                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
+                .compact();
+    }
+
+    public Boolean validateToken(String token, String username) {
+        final String extractedUsername = extractUsername(token);
+        return (extractedUsername.equals(username) && !isTokenExpired(token));
+    }
+
+    public String extractUsername(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    private Claims extractAllClaims(String token) {
+        return Jwts.parser().setSigningKey(SECRET_KEY).parseClaimsJws(token).getBody();
+    }
+
+    private Boolean isTokenExpired(String token) {
+        return extractAllClaims(token).getExpiration().before(new Date());
+    }
+}
+
+package com.example.demo.filter;
+
+import com.example.demo.util.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+@Component
+public class JwtRequestFilter extends OncePerRequestFilter {
+
+    @Autowired
+    private UserDetailsService userDetailsService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        final String authorizationHeader = request.getHeader("Authorization");
+
+        String username = null;
+        String jwt = null;
+
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            jwt = authorizationHeader.substring(7);
+            username = jwtUtil.extractUsername(jwt);
+        }
+
+        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (jwtUtil.validateToken(jwt, username)) {
+                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, null, new ArrayList<>());
+                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+            }
+        }
+        chain.doFilter(request, response);
+    }
+}
+
+package com.example.demo.controller;
+
+import com.example.demo.util.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class AuthController {
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @PostMapping("/login")
+    public String createToken(@RequestParam String username, @RequestParam String password) throws Exception {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(username, password)
+            );
+        } catch (Exception e) {
+            throw new Exception("Invalid username or password");
+        }
+
+        return jwtUtil.generateToken(username);
+    }
+    
+    @Bean
+    public UserDetailsService userDetailsService() {
+        UserDetails user = User.withUsername("user")
+                .password(passwordEncoder().encode("password"))
+                .roles("USER")
+                .build();
+        return new InMemoryUserDetailsManager(user);
+    }
+}
+
+package com.example.demo.config;
+
+import com.example.demo.filter.JwtRequestFilter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig extends WebSecurityConfigurerAdapter {
+
+    @Autowired
+    private JwtRequestFilter jwtRequestFilter;
+
+   @Override
+protected void configure(HttpSecurity http) throws Exception {
+    http.csrf().disable()  // 1. Disable CSRF protection (usually needed for APIs).
+        .authorizeRequests()
+        .antMatchers("/login").permitAll()  // 2. Allow everyone to access the login endpoint.
+        .anyRequest().authenticated()  // 3. Require authentication for any other requests.
+        .and().sessionManagement()
+        .sessionCreationPolicy(SessionCreationPolicy.STATELESS);  // 4. Set session management to stateless.
+
+    http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);  // 5. Add the JWT filter to the filter chain.
+}
+
+
+    @Override
+    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+        auth.userDetailsService(userDetailsService()).passwordEncoder(passwordEncoder());
+    }
+
+    @Bean
+    @Override
+    public AuthenticationManager authenticationManagerBean() throws Exception {
+        return super.authenticationManagerBean();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+
+---------------
+
+Login Process
+User Login Request:
+
+The user sends a POST request to the /login endpoint with their credentials (username and password).
+This request goes directly to the AuthController.
+AuthController:
+
+The AuthController handles the login request.
+It authenticates the user’s credentials using an AuthenticationManager.
+If authentication is successful, it generates a JWT using the JwtUtil class and returns it to the client.
+Client Receives JWT:
+
+The client receives the JWT and stores it (typically in local storage or cookies).
+Subsequent Requests to Protected Endpoints---------------------------------------------->
+After the user is authenticated and has received a JWT, subsequent requests to protected endpoints follow this flow:
+
+Client Makes a Request:
+
+The client sends a request to a protected endpoint, including the JWT in the Authorization header.
+Request Interception by Filters:
+
+The request is intercepted by the JwtRequestFilter before it reaches the controller.
+JWT Filter Process (JwtRequestFilter):
+
+The filter extracts the JWT from the Authorization header.
+It uses JwtUtil to validate the token and extract the username.
+If the token is valid and the user is not already authenticated, the filter sets the authentication in the SecurityContextHolder.
+Proceed to Controller:
+
+Once the request passes through the filter (with valid authentication), it reaches the intended controller.
+The controller processes the request and generates a response.
+Security Configuration (SecurityConfig)
+The SecurityConfig class sets up the security rules for your application. Here’s what it does:
+
+Disable CSRF: Often disabled for stateless APIs.
+Authorize Requests: Specifies which endpoints are open to all (/login) and which require authentication.
+Stateless Session: Configures the application to be stateless, meaning no session data is stored on the server.
+Add JWT Filter: Adds the JwtRequestFilter to the filter chain to process JWTs on incoming requests.
+
+
+nullipotent:
+In RESTful web services, the term "nullipotent" is sometimes used to describe HTTP methods that have no effect on the server's state.
+ Essentially, a nullipotent HTTP method is one that doesn't alter any resources on the server and produces the same result whether it is called once or multiple times.
+ 
+ EX : GET: This method is used to retrieve information from the server. It does not change the server's state and can be called multiple times without any side effects
+ PUT: Updates a resource. Multiple identical requests have the same effect as a single request.
+DELETE: Deletes a resource. Multiple identical delete requests will result in the resource being deleted (or confirmed as already deleted).
+
+
+get vs loadget Method
+GET:
+Immediate Database Hit: The get method immediately hits the database and returns the entity object. If the entity is found, it returns the entity; otherwise, it returns null.
+Returns Null if Not Found: If there is no row corresponding to the given identifier, it returns null.
+Eager Loading: Since it hits the database immediately, it performs an eager load of the entity
+Session session = sessionFactory.openSession();
+Book book = session.get(Book.class, bookId); // Immediately hits the database
+if (book == null) {
+    System.out.println("Book not found");
+} else {
+    System.out.println("Book found: " + book.getTitle());
+}
+session.close();
+
+LOAD:Lazy Loading: The load method returns a proxy object without hitting the database immediately. The actual database query is executed only when a property of the entity is accessed for the first time.
+Throws Exception if Not Found: If the entity does not exist in the database and you try to access its properties, load will throw an ObjectNotFoundException.
+Proxy Object: It returns a proxy object that serves as a placeholder for the real entity.
+Session session = sessionFactory.openSession();
+Book book = session.load(Book.class, bookId); // Does not hit the database immediately
+
+try {
+    System.out.println("Book title: " + book.getTitle()); // Hits the database at this point
+} catch (ObjectNotFoundException e) {
+    System.out.println("Book not found");
+}
+
+session.close();
+
+
+CURD VS JPA REPOSITORY 
+
+@NoRepositoryBean
+public interface Repository<T, ID extends Serializable> {
+    // Base repository methods
+}
+
+public interface CrudRepository<T, ID extends Serializable> extends Repository<T, ID> {
+    // CRUD repository methods
+}
+
+public interface JpaRepository<T, ID extends Serializable> extends CrudRepository<T, ID> {
+    // JPA-specific repository methods
+}
+
+CrudRepository Interface
+Purpose: Provides basic CRUD operations for entities.
+Methods:
+save(entity): Saves or updates an entity.
+findById(id): Retrieves an entity by its ID.
+findAll(): Retrieves all entities.
+delete(entity): Deletes an entity.
+
+JpaRepository Interface
+Extends CrudRepository: JpaRepository extends CrudRepository and adds additional JPA-specific methods.
+Additional Methods:
+Query methods supporting pagination and sorting (findAll(Pageable), findAll(Sort)).
+Additional delete methods (deleteById(id), deleteAllInBatch()).
+Methods for flushing changes to the database (flush()).
+
+
+JoinColumns vs JoinTable:
+@JoinColumn: Defines a foreign key column in one entity that refers to another entity.
+@Entity
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    @ManyToOne
+    @JoinColumn(name = "author_id") // Specifies the foreign key column in the Book table
+    private Author author;
+
+    // getters, setters, constructors
+}
+
+@Entity
+public class Author {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    // getters, setters, constructors
+}
+so JoinColumn will create one more column in Book table act as foreign key
+
+@JoinTable: Defines an intermediate table for managing many-to-many relationships between two entities.
+
+@Entity
+public class Student {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @ManyToMany
+    @JoinTable(name = "student_course",
+               joinColumns = @JoinColumn(name = "student_id"),
+               inverseJoinColumns = @JoinColumn(name = "course_id"))
+    private List<Course> courses;
+
+    // getters, setters, constructors
+}
+
+@Entity
+public class Course {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    @ManyToMany(mappedBy = "courses")
+    private List<Student> students;
+
+    // getters, setters, constructors
+}
+@JoinTable(name = "student_course", ...) it will create one more table with rows student_id and course_id  ----specifies that the student_course table will be used as the join table.
+joinColumns and inverseJoinColumns specify the foreign key columns in the student_course table that reference Student and Course entities respectively.
+
+what is inverseJoinColumns:In JPA (Java Persistence API), specifically when using the @JoinTable annotation to define a many-to-many relationship between entities, 
+the inverseJoinColumns attribute is used to specify the foreign key column(s) in the join table that reference the target entity (the entity on the opposite side of the association).
+----------------------
+what if inbuild jpa methods are not enough to create tables or map your entities or fetch data frm db?
+JPQL Query: The JPQL query inside @Query operates on the entity (Book in this case) and its properties (author in this case).
+JPQL is a platform-independent query language defined as part of the JPA specification. It uses entity and attribute names rather than 
+table and column names, providing a more object-oriented approach to querying.
+
+import javax.persistence.*;
+
+@Entity
+@Table(name = "books")
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    private String title;
+    
+    private String author;
+    
+    // getters and setters, constructors
+}
+
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
+
+public interface BookRepository extends JpaRepository<Book, Long> {
+
+    @Query("SELECT b FROM Book b WHERE b.author = :authorName")
+    List<Book> findByAuthor(@Param("authorName") String authorName);
+}
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class BookService {
+
+    @Autowired
+    private BookRepository bookRepository;
+
+    public List<Book> findBooksByAuthor(String authorName) {
+        return bookRepository.findByAuthor(authorName);
+    }
+}
+Native Queries: For more complex queries or when JPQL is not sufficient, you can also execute native SQL queries using JPA. These queries are written in actual SQL syntax and are executed directly against the database.
+Native SQL queries in JPA are actual SQL statements that are executed directly against the database. They provide flexibility and allow you to leverage database-specific features.
+import javax.persistence.*;
+
+@Entity
+@Table(name = "products")
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    private String name;
+    
+    private double price;
+    
+    // getters and setters, constructors
+}
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
+
+public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    @Query(value = "SELECT * FROM products WHERE price <= :maxPrice", nativeQuery = true)
+    List<Product> findByMaxPrice(@Param("maxPrice") double maxPrice);
+}
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class ProductService {
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    public List<Product> findProductsByMaxPrice(double maxPrice) {
+        return productRepository.findByMaxPrice(maxPrice);
+    }
+}
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
+
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
+
+    // Native SQL query
+    @Query(value = "SELECT * FROM employees WHERE salary >= :minSalary", nativeQuery = true)
+    List<Employee> findByMinSalaryNative(@Param("minSalary") double minSalary);
+
+    // JPQL query
+    @Query("SELECT e FROM Employee e WHERE e.salary >= :minSalary")
+    List<Employee> findByMinSalaryJPQL(@Param("minSalary") double minSalary);
+}
+-----------------------------------------------------------------------------
+Transaction:In simple terms, a transaction refers to a unit of work performed within a database management system (DBMS) or an application. It's a sequence of operations that are treated as a single, indivisible unit. Here's a straightforward explanation:
+You initiate the transfer.The application deducts the specified amount from your checking account and adds it to your savings account.
+ If both operations (deducting from checking and adding to savings) complete successfully, the transaction is "committed." This means the changes (money transfer) are saved permanently in the database. If any part of the transaction fails (for example, if there's an error during the transfer), 
+ the transaction is "rolled back"
+
+Exception Handling: By default, transactions roll back only for unchecked exceptions (RuntimeException and its subclasses) and Error exceptions. 
+Checked exceptions typically do not trigger a rollback unless explicitly configured.
+
+Transaction at class level
+When you apply @Transactional at the class level in Spring:
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
+
+@Service
+@Transactional
+public class MyService {
+
+    public void methodA() {
+        // Transactional logic
+    }
+
+    public void methodB() {
+        // Transactional logic that throws an exception
+        throw new RuntimeException("Simulated error in methodB");
+    }
+
+    public void methodC() {
+        // Transactional logic
+    }
+}
+All methods (methodA, methodB, methodC) execute within the same transactional context because of the class-level @Transactional annotation.
+If methodB throws a runtime exception (like RuntimeException), the transaction manager catches the exception.
+By default, Spring's @Transactional rolls back the transaction for unchecked exceptions (RuntimeException and its subclasses) and Error exceptions. This means that any changes made by methodA and methodC (if any) will also be rolled back.
+It means that all public methods inside that class will run within a single transactional context.
+If any method within the class encounters an exception (RuntimeException or Error), Spring will automatically rollback (undo) any changes made by methods that were part of that transaction.
+This ensures that either all operations within the transaction succeed together, or none of them do, maintaining data consistency and integrity.
+
+Isolatil level:Isolation levels in database transactions define how transactions interact with each other when they are executed concurrently. Here are the common isolation levels:
+READ UNCOMMITTED: Imagine you're reading a book that someone is still writing. You see changes as they happen, even if they might not be accurate or complete.
+READ COMMITTED: This isolation level ensures that transactions only see committed data from other transactions. It prevents dirty reads
+REPEATABLE READ: This level ensures that once a transaction reads a piece of data, it won't change, even if another transaction updates 
+ You read a book and take notes. Even if the book's pages are updated, your notes (view of the book) remain unchanged until you finish reading and start again.
+ 
+ Propagation levels in Spring transactions define how transactions should behave when one transactional method calls another transactional method.
+ REQUIRED: Imagine you're doing something with a friend. If your friend is already doing something (transaction), you join them. If not, you start together.
+ If there is an existing transaction, the current method will join it. If there is no existing transaction, a new transaction will be started for the current method.
+ REQUIRES NEW: A new transaction is always started for the current method, suspending the existing transaction if there is one. This ensures that the current method has its own independent transaction.
+ SUPPORTS: The current method executes within an existing transaction, if there is one. If there is no existing transaction, the method executes non-transactionally.
+
+NOT SUPPORTED: The current method executes non-transactionally, even if there is an existing transaction. If called from within a transactional context, the transaction is suspended until the method completes.
+
+Indexing in the context of database tables is a technique used to improve the speed of data retrieval operations on a database table. 
+
+magine a phone book organized alphabetically by last name. You can quickly find someone's phone number because the last names are sorted and indexed.
+Similarly, in a database, if you have an index on a column like employee_id or customer_email, the database can use this index to quickly locate specific rows based on those values.
+
+-- Creating an index on a table
+CREATE INDEX idx_customer_email ON customers(email);
+
+-- Query using the index
+SELECT * FROM customers WHERE email = 'john.doe@example.com';
+Index Creation: This SQL statement creates an index named idx_customer_email on the email column of the customers table. When you create an index, the database system builds a data structure (like a sorted list or a tree) that allows it to quickly locate rows in the customers table based on the email column's values.
+
+how index works which datastructure it use instead of scanning entire table
+Indexes in databases typically use data structures such as B-trees (Balanced Trees) or Hash Tables to organize and optimize data retrieval.
+ A B-tree is a self-balancing tree data structure that maintains sorted data and allows for efficient insertion, deletion, and search operations.
+
+
+In simple terms, the EntityManager is a key component in Java's Java Persistence API (JPA) that helps you manage the lifecycle of your entities (objects that represent data in a database). Think of it as a controller that helps you create, read, update, and delete data in your database.
+
+Key Functions of EntityManager
+Persisting Entities: Saving new objects to the database.
+Finding Entities: Retrieving objects from the database.
+Removing Entities: Deleting objects from the database.
+Querying Entities: Running custom queries to get specific data.
+Entity States
+Entities managed by the EntityManager can be in different states, each representing a stage in the lifecycle of an entity. Here are the main states:
+
+New (Transient):
+The entity is not yet saved in the database.
+It is just a regular object created using the new keyword.
+Example: Employee emp = new Employee();
+Managed (Persistent):
+The entity is being tracked by the EntityManager.
+Changes to the entity will be automatically synchronized with the database.
+Example: entityManager.persist(emp); (now emp is managed)
+Detached:
+The entity was once managed but is no longer tracked by the EntityManager.
+Changes to the entity are not automatically synchronized with the database.
+Example: When you close the EntityManager, all managed entities become detached.
+Removed:
+The entity is scheduled for deletion from the database.
+It is still managed until the transaction is committed, after which it will be deleted.
+Example: entityManager.remove(emp); (now emp is in the removed state)
+Example Scenario
+Let's say you have an Employee entity and an EntityManager instance:
+
+java
+Copy code
+EntityManager entityManager = ... // Get the EntityManager
+
+// New (Transient) State
+Employee emp = new Employee(); // emp is not yet saved in the database
+
+// Managed (Persistent) State
+entityManager.persist(emp); // emp is now managed, changes will be tracked
+
+// Detached State
+entityManager.detach(emp); // emp is no longer managed
+
+// Removed State
+entityManager.remove(emp); // emp is marked for deletion, but still managed until commit
+Summary
+EntityManager: A controller that helps manage the lifecycle of your entities.
+States of an Entity:
+New (Transient): Not saved in the database.
+Managed (Persistent): Tracked by the EntityManager.
+Detached: No longer tracked by the EntityManager.
+Removed: Scheduled for deletion from the database.
+By understanding these states, you can effectively manage how your data interacts with the database through JPA and EntityManager.
+
+Feature			sleep				wait
+Method Belongs To	Thread class	Object class
+Lock Handling	Does not release any locks	Releases the lock on the object it is called on
+Usage Context	Introduce a delay in thread execution	Inter-thread communication and synchronization
+Wake-Up Mechanism	Automatically after specified time	Requires notify or notifyAll to wake up
+Synchronized Block	Not required	Required
+
+
+Abstract Class
+Purpose: To define a base class that other classes can extend. It can provide some common functionality and define abstract methods that must be implemented by subclasses.
+
+Can have both abstract and concrete methods.
+Can have instance variables.
+A class can extend only one abstract class (single inheritance).
+Constructors allowed: Can be instantiated only as part of a subclass.
+
+Intrfaces
+Use interfaces when you want to define a common behavior that can be implemented by any class, regardless of where the class is in the inheritance hierarchy
+All methods are abstract (in Java 8 and earlier; in Java 8 and later, you can have default and static methods with implementation).
+Cannot have instance variables (only constants, i.e., public static final fields).
+A class can implement multiple interfaces (multiple inheritance of type).
+No constructors: Interfaces cannot be instantiated directly.
+Default methods: Since Java 8, interfaces can have methods with a default implementation.
+
+interface Animal {
+    void eat();
+    void sleep();
+}
+
+class Dog implements Animal {
+    public void eat() {
+        System.out.println("Dog eats");
+    }
+    
+    public void sleep() {
+        System.out.println("Dog sleeps");
+    }
+}
+
+abstract class Animal {
+    abstract void eat();
+    
+    void sleep() {
+        System.out.println("Animal sleeps");
+    }
+}
+
+class Dog extends Animal {
+    public void eat() {
+        System.out.println("Dog eats");
+    }
+}
+
+
+Interfaces define what a class can do.
+Abstract classes define what a class is, providing some shared behavior.
+
+
+
+
+How SQL Injection Works
+SQL injection typically occurs when an application accepts user input and uses it directly in an SQL query without proper validation or escaping. This allows attackers to manipulate the SQL query by injecting malicious SQL code.
+
+Example of SQL Injection
+Suppose you have a web application with a login form. The application takes the username and password entered by the user and checks them against the database:
+
+Vulnerable Code
+java
+String username = request.getParameter("username");
+String password = request.getParameter("password");
+String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
+
+Statement statement = connection.createStatement();
+ResultSet resultSet = statement.executeQuery(query);
+If an attacker enters the following as the username:
+ sender will send' OR '1'='1'
+And anything as the password, the resulting SQL query becomes:
+
+sql
+Copy code
+SELECT * FROM users WHERE username = '' OR '1'='1' AND password = ''
+This query always returns true because '1'='1' is always true, allowing the attacker to bypass authentication.
+
+Preventing SQL Injection
+Prepared Statements (Parameterized Queries):
+Prepared statements ensure that the SQL code is fixed and only the data values change. This is the most effective way to prevent SQL injection.
+
+java
+Copy code
+String query = "SELECT * FROM users WHERE username = ? AND password = ?";
+PreparedStatement preparedStatement = connection.prepareStatement(query);
+preparedStatement.setString(1, username);
+preparedStatement.setString(2, password);
+ResultSet resultSet = preparedStatement.executeQuery();
+Stored Procedures:
+Using stored procedures can also help avoid SQL injection by encapsulating the SQL logic within the database.
+
+sql
+Copy code
+CREATE PROCEDURE GetUser(
+    @username NVARCHAR(50),
+    @password NVARCHAR(50)
+)
+AS
+BEGIN
+    SELECT * FROM users WHERE username = @username AND password = @password
+END
+Input Validation and Escaping:
+Always validate and sanitize user input to ensure it conforms to expected formats.
+
+java
+Copy code
+public boolean isValidUsername(String username) {
+    return username != null && username.matches("[a-zA-Z0-9_]+");
+}
+Use ORM Frameworks:
+Object-Relational Mapping (ORM) frameworks like Hibernate, JPA, and Entity Framework help abstract the database interactions and prevent SQL injection by using safe methods to query the database.
+
+
+CREATE TABLE Employees (
+    EmployeeID INT NOT NULL,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    PRIMARY KEY (EmployeeID)
+);
+
+
+ALTER TABLE Employees
+ADD PRIMARY KEY (EmployeeID);
+
+ALTER TABLE Employees
+DROP PRIMARY KEY;
+
+
+CREATE TABLE Orders (
+    OrderID INT NOT NULL,
+    OrderDate DATE,
+    EmployeeID INT,
+    PRIMARY KEY (OrderID),
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+
+ALTER TABLE Orders
+ADD CONSTRAINT fk_employee
+FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID);
+
+ALTER TABLE Orders
+DROP FOREIGN KEY fk_employee;
+
+
+Example Scenario
+Suppose you have two tables: Employees and Orders. Employees has a primary key EmployeeID, and Orders has a foreign key referencing EmployeeID. If you decide to remove the primary key from Employees:
+
+sql
+Copy code
+-- Drop foreign key constraint in Orders table
+ALTER TABLE Orders
+DROP CONSTRAINT fk_employee;
+
+-- Remove primary key constraint from Employees table
+ALTER TABLE Employees
+DROP PRIMARY KEY;
+
+---------------elk
+input {
+    file {
+        path => "C:/path/to/your/logfile.log"
+        start_position => "beginning"
+        sincedb_path => "NUL"
+    }
+}
+
+filter {
+    if [message] !~ "/tat" {
+        drop { }
+    }
+    grok {
+        match => { 
+            "message" => "%{TIMESTAMP_ISO8601:timestamp} \[%{DATA:thread}\] %{LOGLEVEL:level} %{DATA:logger} - %{GREEDYDATA:message}" 
+        }
+    }
+    date {
+        match => [ "timestamp", "yyyy-MM-dd HH:mm:ss.SSS" ]
+    }
+}
+
+output {
+    elasticsearch {
+        hosts => ["localhost:9200"]
+        index => "spring-boot-logs-%{+YYYY.MM.dd}"
+    }
+    stdout { 
+        codec => rubydebug 
+    }
+}
+Input Section:
+
+path: The path to your Spring Boot log file.
+start_position: Start reading from the beginning of the file.
+sincedb_path: On Windows, use NUL to not use sincedb, which keeps track of the last read position in the log file.
+Filter Section:
+
+if [message] !~ "/tat" { drop { } }: This condition drops any log message that does not contain /tat.
+Grok Filter: Parses the log message format.
+TIMESTAMP_ISO8601:timestamp: Captures the timestamp.
+[%{DATA:thread}]: Captures the thread name.
+LOGLEVEL:level: Captures the log level.
+DATA:logger: Captures the logger name.
+GREEDYDATA:message: Captures the log message.
+Date Filter: Converts the parsed timestamp to the appropriate format for Elasticsearch.
+Output Section:
+
+Elasticsearch Output: Sends the parsed logs to an Elasticsearch instance running on localhost:9200.
+Stdout Output: Prints the parsed logs to the console for debugging purposes.
+
+
+A lambda expression in Java is a concise way to represent an anonymous function, which can be treated as an instance of a functional interface.
+Runnable runnable = () -> {
+    System.out.println("Lambda expression implementation");
+};
+Anonymous classes are inner classes without a name that are declared and instantiated in a single statement.
+They can be used to create instances of interfaces or abstract classes by providing the implementation of their methods directly within the declaration.
+
+Runnable runnable = new Runnable() {
+    @Override
+    public void run() {
+        System.out.println("Anonymous class implementation");
+    }
+};
+
+
+Method references in Java are a shorthand notation of a lambda expression to call a method. 
+
+Types of Method References
+There are four kinds of method references:
+
+Reference to a Static Method
+Reference to an Instance Method of a Particular Object
+Reference to an Instance Method of an Arbitrary Object of a Particular Type
+Reference to a Constructor
+
